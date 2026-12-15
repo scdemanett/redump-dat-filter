@@ -3284,7 +3284,7 @@ dependencies = [
 
 [[package]]
 name = "redump-dat-filter"
-version = "2.2.1"
+version = "2.2.2"
 dependencies = [
  "chrono",
  "log",

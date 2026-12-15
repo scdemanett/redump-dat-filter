@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [2.2.2] - 2026-12-14
+
+### Changed
+
+- Updated dependencies, including zip 9.0.5, rustls 0.23.48, and Vite 8.3.8.
+
 ## [2.2.1] - 2026-10-18
 
 ### Changed
@@ -164,6 +170,8 @@ First stable release of Redump DAT Filter.
 - Add live Redump DAT download with cached system picker.
 - Polish desktop shell with Redump theming and window state persistence.
 
+[2.2.2]: https://github.com/scdemanett/redump-dat-filter/releases/tag/v2.2.2
+[2.2.1]: https://github.com/scdemanett/redump-dat-filter/releases/tag/v2.2.1
 [2.2.0]: https://github.com/scdemanett/redump-dat-filter/releases/tag/v2.2.0
 [2.1.0]: https://github.com/scdemanett/redump-dat-filter/releases/tag/v2.1.0
 [2.0.2]: https://github.com/scdemanett/redump-dat-filter/releases/tag/v2.0.2
