@@ -777,7 +777,10 @@ fn extract_dat_from_zip(buffer: &[u8]) -> Result<(String, String), String> {
         let file = archive
             .by_index(i)
             .map_err(|e| format!("Failed to read ZIP entry: {e}"))?;
-        let name = file.name().to_string();
+        let name = file
+            .name()
+            .map_err(|e| format!("Failed to read ZIP entry name: {e}"))?
+            .into_owned();
         if name.ends_with('/') {
             continue;
         }
@@ -800,7 +803,10 @@ fn extract_dat_from_zip(buffer: &[u8]) -> Result<(String, String), String> {
     let mut file = archive
         .by_index(idx)
         .map_err(|e| format!("Failed to open DAT entry: {e}"))?;
-    let entry_name = file.name().to_string();
+    let entry_name = file
+        .name()
+        .map_err(|e| format!("Failed to read ZIP entry name: {e}"))?
+        .into_owned();
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes)
         .map_err(|e| format!("Failed to read DAT entry: {e}"))?;
