@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [2.2.3] - 2026-12-29
+
+### Changed
+
+- Updated Tauri to 2.13 and its plugins, including updater 2.14.
+
+### Security
+
+- Removed the vulnerable zip 4.6 copy the in-app updater used on Windows; it now shares zip 9.0.5.
+- Moved the Linux GTK stack to glib 0.22, which fixes an unsoundness in `VariantStrIter`.
+
 ## [2.2.2] - 2026-12-14
 
 ### Changed
