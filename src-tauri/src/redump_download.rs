@@ -329,13 +329,16 @@ async fn fetch_with_timeout(
 }
 
 /// Parse Redump downloads HTML into system rows with extra-download flags.
+///
+/// The system name is the row's first cell; download links may sit in any later
+/// cell, so columns added in between (such as Version) don't matter.
 pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
     static ROW_RE: OnceLock<Regex> = OnceLock::new();
     static TAG_RE: OnceLock<Regex> = OnceLock::new();
     static HREF_RE: OnceLock<Regex> = OnceLock::new();
 
     let row_re = ROW_RE.get_or_init(|| {
-        Regex::new(r#"(?is)<tr[^>]*>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>"#)
+        Regex::new(r"(?is)<tr[^>]*>\s*<td[^>]*>(.*?)</td>(.*?)</tr>")
             .expect("valid systems row regex")
     });
     let tag_re = TAG_RE.get_or_init(|| Regex::new(r"(?is)<[^>]+>").expect("valid tag regex"));
@@ -1188,6 +1191,51 @@ mod tests {
         assert!(systems[1].has_serial_version);
         assert!(!systems[1].has_cues);
         assert!(!systems[1].has_sbi);
+    }
+
+    #[test]
+    fn parse_systems_from_html_handles_version_column() {
+        let html = r#"
+            <table class="striped downloads-table">
+              <thead><tr><th>System</th><th>Version</th><th>Downloads</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Acorn Archimedes &amp; Risc PC</td>
+                  <td class="downloads-version-cell">
+                    <time datetime="2026-12-24 14:13:26">2026-12-24 14:13:26</time>
+                  </td>
+                  <td class="download-links-cell">
+                    <a href="/datfile/ARCH">Datfile</a>
+                    <a href="/cues/ARCH">Cuesheets</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Apple Macintosh</td>
+                  <td class="downloads-version-cell"></td>
+                  <td class="download-links-cell">
+                    <a href="/datfile/MAC">Datfile</a>
+                    <a href="/sbi/MAC">SBI</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Sony PlayStation 2</td>
+                  <td class="downloads-version-cell">2026-11-27</td>
+                  <td class="download-links-cell bios-download-links-cell">
+                    <a href="/bios/PS2">Datfile</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+        "#;
+        let systems = parse_systems_from_html(html);
+        assert_eq!(systems.len(), 2);
+        assert_eq!(systems[0].name, "Acorn Archimedes & Risc PC");
+        assert_eq!(systems[0].slug, "ARCH");
+        assert!(systems[0].has_cues);
+        assert!(!systems[0].has_sbi);
+        assert_eq!(systems[1].slug, "MAC");
+        assert!(!systems[1].has_cues);
+        assert!(systems[1].has_sbi);
     }
 
     #[test]

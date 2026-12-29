@@ -8,7 +8,8 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const systems = [];
 const seen = new Set();
 
-const rowRe = /<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/gi;
+// First cell is the name; download links may sit in any later cell.
+const rowRe = /<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>([\s\S]*?)<\/tr>/gi;
 const hrefRe = /href="([^"]*)"/gi;
 
 let rowMatch;

@@ -6,11 +6,16 @@ All notable changes to this project are documented here.
 
 ### Changed
 
-- Updated Tauri to 2.13 and its plugins, including updater 2.14.
+- Updated all npm and Rust dependencies to their latest versions, including Tauri 2.13, updater 2.14, and Vite 8.4.
+- Refreshed the bundled system list from redump.info.
+
+### Fixed
+
+- Refreshing the system list works again after redump.info added a Version column to its downloads page.
 
 ### Security
 
-- Removed the vulnerable zip 4.6 copy the in-app updater used on Windows; it now shares zip 9.0.5.
+- Removed the vulnerable zip 4.6 copy the in-app updater used on Windows; it now shares zip 9.10.
 - Moved the Linux GTK stack to glib 0.22, which fixes an unsoundness in `VariantStrIter`.
 
 ## [2.2.2] - 2026-12-14

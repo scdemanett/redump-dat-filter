@@ -2,742 +2,749 @@
   {
     "name": "3DO Interactive Multiplayer",
     "slug": "3DO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Acorn Archimedes & Risc PC",
     "slug": "ARCH",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "American Laser Games 3DO-based Arcade",
     "slug": "3DOARCADE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Apple Macintosh",
     "slug": "MAC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": true
   },
   {
     "name": "Apple Newton",
     "slug": "NEWTON",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Apple Pippin",
     "slug": "PIPPIN",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Atari Jaguar CD Interactive Multimedia System",
     "slug": "AJCD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Atari ST series",
     "slug": "ATARIST",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Audio CD",
     "slug": "AUDIO-CD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Bandai Playdia Quick Interactive System",
     "slug": "QIS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "BD-Video",
     "slug": "BD-VIDEO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Capcom Play System III",
     "slug": "CPS3",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Commodore Amiga CD",
     "slug": "ACD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Commodore Amiga CD32",
     "slug": "CD32",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Commodore Amiga CDTV",
     "slug": "CDTV",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Cybiko",
     "slug": "CYBIKO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Datel PlayStation Cheat Device Updates",
     "slug": "PSXGS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "DVD-Video",
     "slug": "DVD-VIDEO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Enhanced CD",
     "slug": "ENHANCED-CD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Fujitsu FM Towns series",
     "slug": "FMT",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Funworld Photo Play",
     "slug": "FPP",
-    "hasSerialVersion": true,
-    "hasCues": true,
-    "hasSbi": false
-  },
-  {
-    "name": "FuRyu & Omron Purikura",
-    "slug": "FPURI",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Hasbro iON Educational Gaming System",
     "slug": "ION",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Hasbro VideoNow",
     "slug": "HVN",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Hasbro VideoNow Color",
     "slug": "HVNC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Hasbro VideoNow Jr.",
     "slug": "HVNJR",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Hasbro VideoNow XP",
     "slug": "HVNXP",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "HD DVD-Video",
     "slug": "HDDVD-VIDEO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "IBM PC compatible",
     "slug": "PC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": true
   },
   {
     "name": "Incredible Technologies Eagle",
     "slug": "ITE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Konami e-Amusement",
     "slug": "KEA",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Konami FireBeat",
     "slug": "KFB",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Konami M2",
     "slug": "KM2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Konami Python 2",
     "slug": "KP2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Konami System 573",
     "slug": "KS573",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Konami System GV",
     "slug": "KSGV",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Mattel Fisher-Price iXL",
     "slug": "IXL",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Mattel HyperScan",
     "slug": "HS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Memorex Visual Information System",
     "slug": "VIS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Merit Industries Megatouch ION",
     "slug": "MION",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Microsoft Pocket PC",
     "slug": "PPC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Microsoft Xbox",
     "slug": "XBOX",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Microsoft Xbox 360",
     "slug": "XBOX360",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Microsoft Xbox One",
     "slug": "XBOXONE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Microsoft Xbox Series X",
     "slug": "XBOXSX",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "MP3 Audio Disc",
     "slug": "MP3",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
-    "name": "Namco Purikura",
-    "slug": "NPURI",
-    "hasSerialVersion": true,
+    "name": "Namco System 12",
+    "slug": "NS12",
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Namco System 22",
     "slug": "NS22",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Namco System 246",
     "slug": "NS246",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Namco System 256",
     "slug": "NS256",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Namco · Sega · Nintendo Triforce",
     "slug": "TRF",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Navisoft Naviken",
     "slug": "NAVI",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "NEC PC Engine CD & TurboGrafx CD",
     "slug": "PCE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "NEC PC-88 series",
     "slug": "PC-88",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "NEC PC-98 series",
     "slug": "PC-98",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "NEC PC-FX & PC-FXGA",
     "slug": "PC-FX",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "New Jatre CD-i based Arcade",
     "slug": "NEWJATRE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Nintendo GameCube",
     "slug": "GC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Nintendo Wii",
     "slug": "WII",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Nintendo Wii U",
     "slug": "WIIU",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Palm OS",
     "slug": "PALM",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Panasonic M2",
     "slug": "M2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "PC-based Arcade",
     "slug": "PCARCADE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Philips CD-i",
     "slug": "CDI",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Photo CD",
     "slug": "PHOTO-CD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Playmaji Polymega",
     "slug": "POLYMEGA",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Psion",
     "slug": "PSION",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
+    "hasCues": true,
+    "hasSbi": false
+  },
+  {
+    "name": "Purikura",
+    "slug": "PURI",
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega ALLS",
     "slug": "ALLS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Chihiro",
     "slug": "CHIHIRO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
+    "hasCues": true,
+    "hasSbi": false
+  },
+  {
+    "name": "Sega Chihiro Satellite Terminal PC",
+    "slug": "CHIHIROPC",
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Dreamcast",
     "slug": "DC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Lindbergh",
     "slug": "LINDBERGH",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Lindbergh Satellite Terminal PC",
     "slug": "LINDPC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Mega CD & Sega CD",
     "slug": "MCD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Naomi",
     "slug": "NAOMI",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Naomi 2",
     "slug": "NAOMI2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Naomi Satellite Terminal PC",
     "slug": "NAOMIPC",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega Nu",
     "slug": "NU",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Nu 1.1",
     "slug": "NU11",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Nu 2",
     "slug": "NU2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Nu SX",
     "slug": "NUSX",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Prologue 21 Multimedia Karaoke System",
     "slug": "SP21",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sega RingEdge",
     "slug": "SRE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega RingEdge 2",
     "slug": "SRE2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega RingWide",
     "slug": "SRW",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sega Saturn",
     "slug": "SS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Seibu CATS E-Touch",
     "slug": "CATS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "SGI Indigo series",
     "slug": "INDIGO",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sharp X68000",
     "slug": "X68K",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sharp Zaurus",
     "slug": "ZAURUS",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "SNK Neo Geo CD",
     "slug": "NGCD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sony Electronic Book",
     "slug": "SEB",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sony PlayStation",
     "slug": "PSX",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": true
   },
   {
     "name": "Sony PlayStation 2",
     "slug": "PS2",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sony PlayStation 3",
     "slug": "PS3",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Sony PlayStation 4",
     "slug": "PS4",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sony PlayStation 5",
     "slug": "PS5",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sony PlayStation Portable",
     "slug": "PSP",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "Sun Microsystems Ultra",
     "slug": "ULTRA",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Symbian",
     "slug": "SYMBIAN",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "TAB-Austria Quizard",
     "slug": "QUIZARD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Texas Instruments TI series",
     "slug": "TI",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Tomy Kiss-Site",
     "slug": "KSITE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "Video CD",
     "slug": "VCD",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "VM Labs Nuon",
     "slug": "NUON",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": false,
     "hasSbi": false
   },
   {
     "name": "VTech V.Flash & V.Smile Pro",
     "slug": "VFLASH",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   },
   {
     "name": "ZAPiT Games Game Wave Family Entertainment System",
     "slug": "GAMEWAVE",
-    "hasSerialVersion": true,
+    "hasSerialVersion": false,
     "hasCues": true,
     "hasSbi": false
   }
