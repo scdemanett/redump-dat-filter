@@ -8,6 +8,7 @@ import type {
   BatchFailure,
   DatHeader,
   DatLoadProgress,
+  DatVariant,
   ExtraDownloadKind,
   FilterSummary,
   LoadedDatPayload,
@@ -19,10 +20,9 @@ import { datAPI } from './datApi';
 import { DatVariantToggle } from './DatVariantToggle';
 import {
   DEFAULT_APP_SETTINGS,
+  detectDatVariant,
   filterVisibleSystems,
-  isSerialVersionDat,
-  loadAppSettings,
-  resolveDatVariant
+  loadAppSettings
 } from './settings';
 import { SettingsModal, type ThemeMode } from './SettingsModal';
 import { ContextCopyMenu } from './ContextCopyMenu';
@@ -88,6 +88,7 @@ function App() {
   const [updatesChecking, setUpdatesChecking] = useState(false);
   const [systemQuery, setSystemQuery] = useState('');
   const [selectedSlug, setSelectedSlug] = useState('');
+  const [requestedVariant, setRequestedVariant] = useState<DatVariant>('standard');
   const [systemPickerOpen, setSystemPickerOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [extraDownloading, setExtraDownloading] = useState(false);
@@ -111,7 +112,7 @@ function App() {
   const hydrateLoadedDatRef = useRef<(
     data: LoadedDatPayload,
     message?: string,
-    options?: { systems?: RedumpSystem[]; preferSlug?: string; syncVariant?: boolean }
+    options?: { systems?: RedumpSystem[]; preferSlug?: string }
   ) => void>(() => {});
   const themeBeforeSettings = useRef(theme);
   settingsRef.current = settings;
@@ -121,7 +122,7 @@ function App() {
     (
       data: LoadedDatPayload,
       message?: string,
-      options?: { systems?: RedumpSystem[]; preferSlug?: string; syncVariant?: boolean }
+      options?: { systems?: RedumpSystem[]; preferSlug?: string }
     ) => {
       setLoadedDat(data);
       setSelectedRegions(resolveRegionSelection(data.regions, settingsRef.current.defaultRegions));
@@ -136,32 +137,7 @@ function App() {
         matchSystemForDat(data, options?.systems ?? systemsRef.current)?.slug ??
         '';
       setSelectedSlug(matchedSlug);
-
-      if (!matchedSlug || !options?.syncVariant) {
-        return;
-      }
-
-      const detected = isSerialVersionDat(data) ? 'serial' : 'standard';
-      if (resolveDatVariant(settingsRef.current, matchedSlug) === detected) {
-        return;
-      }
-
-      const next: AppSettings = {
-        ...settingsRef.current,
-        systemDatVariants: {
-          ...settingsRef.current.systemDatVariants,
-          [matchedSlug]: detected
-        }
-      };
-      void datAPI
-        .saveSettings(next)
-        .then((saved) => {
-          settingsRef.current = saved;
-          setSettings(saved);
-        })
-        .catch((err) => {
-          console.error(err);
-        });
+      setRequestedVariant(detectDatVariant(data));
     },
     []
   );
@@ -419,7 +395,7 @@ function App() {
               return;
             }
             if (response.data) {
-              hydrateLoadedDat(response.data, undefined, { syncVariant: true });
+              hydrateLoadedDat(response.data);
             }
           })
           .catch((err) => {
@@ -594,15 +570,17 @@ function App() {
     [selectedSlug, systems]
   );
 
-  const selectedDatVariant = useMemo(
-    () => resolveDatVariant(settings, selectedSlug || null),
-    [selectedSlug, settings]
+  // Not every system offers every DAT, so fall back to the main one.
+  const selectedDat = useMemo(
+    () => selectedSystem?.dats.find((dat) => dat.variant === requestedVariant) ?? selectedSystem?.dats[0] ?? null,
+    [requestedVariant, selectedSystem]
   );
+  const selectedVariant = selectedDat?.variant ?? 'standard';
 
   const hasExtraDownloads = Boolean(selectedSystem?.hasCues || selectedSystem?.hasSbi);
 
   const updateCount = useMemo(
-    () => visibleSystems.filter((system) => system.updateAvailable).length,
+    () => visibleSystems.flatMap((system) => system.dats).filter((dat) => dat.updateAvailable).length,
     [visibleSystems]
   );
 
@@ -625,7 +603,7 @@ function App() {
       }
 
       if (response.data) {
-        hydrateLoadedDat(response.data, undefined, { syncVariant: true });
+        hydrateLoadedDat(response.data);
       }
     } catch (err) {
       setError(`Failed to open DAT file: ${extractMessage(err)}`);
@@ -679,7 +657,7 @@ function App() {
   }, [applySystemsResponse]);
 
   const cachedVisibleCount = useMemo(
-    () => visibleSystems.filter((system) => system.downloaded).length,
+    () => visibleSystems.flatMap((system) => system.dats).filter((dat) => dat.downloaded).length,
     [visibleSystems]
   );
 
@@ -712,7 +690,7 @@ function App() {
         const reloaded = await datAPI.downloadSystem(
           selectedSlug,
           false,
-          resolveDatVariant(settingsRef.current, selectedSlug) === 'serial'
+          detectDatVariant(loadedDat)
         );
         if (reloaded.success && reloaded.data) {
           hydrateLoadedDat(reloaded.data, summary, { preferSlug: selectedSlug });
@@ -839,7 +817,7 @@ function App() {
         const response = await datAPI.downloadSystem(
           selectedSlug,
           force,
-          resolveDatVariant(settingsRef.current, selectedSlug) === 'serial'
+          selectedVariant
         );
         if (!response.success || !response.data) {
           setError(response.error ?? 'Failed to download Redump DAT.');
@@ -862,7 +840,7 @@ function App() {
         setLoadProgress(null);
       }
     },
-    [applySystemsResponse, hydrateLoadedDat, selectedSlug]
+    [applySystemsResponse, hydrateLoadedDat, selectedSlug, selectedVariant]
   );
 
   const handleToggleRegion = useCallback((region: string) => {
@@ -916,41 +894,6 @@ function App() {
       setSaving(false);
     }
   }, [loadedDat, selectedRegions]);
-
-  const handleDatVariantChange = useCallback(
-    async (variant: 'standard' | 'serial') => {
-      if (!selectedSlug) {
-        return;
-      }
-      if (resolveDatVariant(settingsRef.current, selectedSlug) === variant) {
-        return;
-      }
-
-      const next: AppSettings = {
-        ...settingsRef.current,
-        systemDatVariants: {
-          ...settingsRef.current.systemDatVariants,
-          [selectedSlug]: variant
-        }
-      };
-
-      settingsRef.current = next;
-      setSettings(next);
-
-      try {
-        const saved = await datAPI.saveSettings(next);
-        settingsRef.current = saved;
-        setSettings(saved);
-        const refreshed = await datAPI.listSystems();
-        if (refreshed.success) {
-          applySystemsResponse(refreshed);
-        }
-      } catch (err) {
-        setError(`Failed to save DAT variant: ${extractMessage(err)}`);
-      }
-    },
-    [applySystemsResponse, selectedSlug]
-  );
 
   const handleDownloadExtra = useCallback(
     async (kind: ExtraDownloadKind) => {
@@ -1006,8 +949,8 @@ function App() {
   const canPreview = !!loadedDat;
   const datBusy = opening || downloading || batchBusy !== null;
   const canSave = !!previewSummary && !previewLoading && !saving && !datBusy;
-  const downloadLabel = selectedSystem?.downloaded
-    ? selectedSystem.updateAvailable
+  const downloadLabel = selectedDat?.downloaded
+    ? selectedDat.updateAvailable
       ? 'Download update'
       : 'Load'
     : 'Download & Load';
@@ -1312,12 +1255,14 @@ function App() {
               </p>
             </div>
             <div className="panel-actions">
-              <DatVariantToggle
-                compact
-                value={selectedDatVariant}
-                onChange={(variant) => void handleDatVariantChange(variant)}
-                disabled={!selectedSlug || systemsLoading || datBusy}
-              />
+              {selectedSystem && selectedSystem.dats.length > 1 && (
+                <DatVariantToggle
+                  options={selectedSystem.dats.map((dat) => dat.variant)}
+                  value={selectedVariant}
+                  onChange={setRequestedVariant}
+                  disabled={systemsLoading || datBusy}
+                />
+              )}
               <div className="panel-actions__stack">
                 <button
                   type="button"
@@ -1386,9 +1331,9 @@ function App() {
                       <ul className="system-combobox__list">
                         {filteredSystems.map((system) => {
                           const selected = system.slug === selectedSlug;
-                          const badge = system.updateAvailable
+                          const badge = system.dats.some((dat) => dat.updateAvailable)
                             ? 'update'
-                            : system.downloaded
+                            : system.dats.some((dat) => dat.downloaded)
                               ? 'cached'
                               : null;
                           return (
@@ -1400,6 +1345,9 @@ function App() {
                                 aria-selected={selected}
                                 onClick={() => {
                                   setSelectedSlug(system.slug);
+                                  if (system.slug !== selectedSlug) {
+                                    setRequestedVariant('standard');
+                                  }
                                   setSystemPickerOpen(false);
                                   setSystemQuery('');
                                 }}
@@ -1528,9 +1476,9 @@ function App() {
 
           {selectedSystem && (
             <p className="redump-selection-hint">
-              {selectedSystem.updateAvailable
+              {selectedDat?.updateAvailable
                 ? 'Update available for this system’s cached DAT.'
-                : selectedSystem.downloaded
+                : selectedDat?.downloaded
                   ? 'Cached DAT available — Load will HEAD-check then reuse cache if unchanged.'
                   : 'Selection alone does not download. Click Download & load to fetch and filter.'}
             </p>
@@ -1666,9 +1614,9 @@ function App() {
 
 function formatSystemOption(system: RedumpSystem): string {
   const flags: string[] = [];
-  if (system.updateAvailable) {
+  if (system.dats.some((dat) => dat.updateAvailable)) {
     flags.push('update');
-  } else if (system.downloaded) {
+  } else if (system.dats.some((dat) => dat.downloaded)) {
     flags.push('cached');
   }
   return flags.length > 0 ? `${system.name} (${flags.join(', ')})` : system.name;

@@ -45,6 +45,7 @@ pub fn run() {
       }
 
       redump_download::migrate_electron_cache_if_needed(app.handle());
+      redump_download::migrate_serial_cache(&redump_download::cache_root(app.handle()));
       redump_download::maybe_refresh_system_list_in_background(app.handle().clone());
       app_updater::init_app_updater(app.handle().clone());
 

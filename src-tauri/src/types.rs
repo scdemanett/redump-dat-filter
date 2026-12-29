@@ -3,7 +3,6 @@
 
 use crate::dat_parser::{DatHeader, FilterSummary};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,21 +68,37 @@ fn default_true() -> bool {
     true
 }
 
+/// Which of a system's DATs: the main one, or an additional DAT some systems offer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum DatVariant {
     Standard,
-    Serial,
+    Extras,
+    Decrypted,
 }
 
 impl DatVariant {
-    pub fn from_serial_flag(serial: bool) -> Self {
-        if serial {
-            Self::Serial
-        } else {
-            Self::Standard
+    pub const ALL: [Self; 3] = [Self::Standard, Self::Extras, Self::Decrypted];
+
+    /// System name for messages, e.g. "Sega Saturn (Extras)".
+    pub fn describe(self, system_name: &str) -> String {
+        match self {
+            Self::Standard => system_name.to_string(),
+            Self::Extras => format!("{system_name} (Extras)"),
+            Self::Decrypted => format!("{system_name} (Decrypted)"),
         }
     }
+}
+
+/// Cache state of one DAT a system offers.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemDat {
+    pub variant: DatVariant,
+    pub downloaded: bool,
+    pub update_available: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cached_filename: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -97,10 +112,6 @@ pub struct AppSettings {
     pub show_all_systems: bool,
     #[serde(default)]
     pub visible_system_slugs: Vec<String>,
-    #[serde(default)]
-    pub prefer_serial_version: bool,
-    #[serde(default)]
-    pub system_dat_variants: BTreeMap<String, DatVariant>,
 }
 
 impl Default for AppSettings {
@@ -110,8 +121,6 @@ impl Default for AppSettings {
             default_save_dir: None,
             show_all_systems: true,
             visible_system_slugs: Vec::new(),
-            prefer_serial_version: false,
-            system_dat_variants: BTreeMap::new(),
         }
     }
 }
@@ -154,14 +163,8 @@ pub enum RedumpSystemListSource {
 pub struct RedumpSystem {
     pub name: String,
     pub slug: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub downloaded: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub update_available: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cached_filename: Option<String>,
-    #[serde(default)]
-    pub has_serial_version: bool,
+    /// The DATs this system offers; the main one always comes first.
+    pub dats: Vec<SystemDat>,
     #[serde(default)]
     pub has_cues: bool,
     #[serde(default)]
@@ -318,8 +321,7 @@ pub enum AppUpdateStatus {
 
 #[cfg(test)]
 mod tests {
-    use super::{AppSettings, AppUpdateStatus, DatVariant};
-    use std::collections::BTreeMap;
+    use super::{AppSettings, AppUpdateStatus};
 
     #[test]
     fn app_update_status_serializes_camel_case_fields() {
@@ -350,16 +352,12 @@ mod tests {
             default_save_dir: Some(r"D:\DATs\filtered".into()),
             show_all_systems: false,
             visible_system_slugs: vec!["psx".into()],
-            prefer_serial_version: true,
-            system_dat_variants: BTreeMap::from([("psx".into(), DatVariant::Serial)]),
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(json["defaultRegions"][0], "USA");
         assert_eq!(json["defaultSaveDir"], r"D:\DATs\filtered");
         assert_eq!(json["showAllSystems"], false);
         assert_eq!(json["visibleSystemSlugs"][0], "psx");
-        assert_eq!(json["preferSerialVersion"], true);
-        assert_eq!(json["systemDatVariants"]["psx"], "serial");
         assert!(json.get("default_save_dir").is_none());
     }
 }

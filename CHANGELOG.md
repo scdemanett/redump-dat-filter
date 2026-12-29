@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [2.3.0] - 2026-12-29
+
+### Added
+
+- Extras DATs for the systems that have them (Xbox, Xbox 360, Saturn, Mega CD and Audio CD), and the Decrypted DAT for PlayStation 3. Pick one next to the system, then filter and save it like the main DAT.
+
+### Changed
+
+- **Update All** and **Save All Filtered** cover every DAT you have downloaded for a system, including Extras and Decrypted.
+
+### Removed
+
+- The DAT + Serial/Version option. Redump now includes serials and versions in the main DAT, so both downloads were the same file. DATs already downloaded that way are kept as the main DAT.
+
 ## [2.2.3] - 2026-12-29
 
 ### Changed

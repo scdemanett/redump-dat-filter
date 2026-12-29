@@ -5,7 +5,9 @@
 //
 // Port of electron/redumpDownload.ts — Redump system list + DAT cache/download.
 
-use crate::types::{DatLoadPhase, DatLoadProgress, DatVariant, RedumpSystem, RedumpSystemListSource};
+use crate::types::{
+    DatLoadPhase, DatLoadProgress, DatVariant, RedumpSystem, RedumpSystemListSource, SystemDat,
+};
 use chrono::{SecondsFormat, Utc};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -20,6 +22,8 @@ use zip::ZipArchive;
 
 const REDUMP_BASE: &str = "https://redump.info";
 const DOWNLOADS_URL: &str = "https://redump.info/downloads";
+/// Raise when the scraped rows gain fields, so older cached lists are scraped again.
+const SYSTEM_LIST_SCHEMA: u32 = 1;
 const SYSTEM_LIST_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 const UPDATE_PROBE_TTL_MS: u64 = 6 * 60 * 60 * 1000;
 const HEAD_CONCURRENCY: usize = 4;
@@ -49,6 +53,8 @@ pub struct DatCacheMeta {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct SystemListCache {
+    #[serde(default)]
+    schema: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     fetched_at: Option<String>,
     systems: Vec<SystemNameSlug>,
@@ -60,11 +66,23 @@ pub struct SystemNameSlug {
     pub name: String,
     pub slug: String,
     #[serde(default)]
-    pub has_serial_version: bool,
-    #[serde(default)]
     pub has_cues: bool,
     #[serde(default)]
     pub has_sbi: bool,
+    #[serde(default)]
+    pub has_extras: bool,
+    #[serde(default)]
+    pub has_decrypted: bool,
+}
+
+impl SystemNameSlug {
+    fn offers(&self, variant: DatVariant) -> bool {
+        match variant {
+            DatVariant::Standard => true,
+            DatVariant::Extras => self.has_extras,
+            DatVariant::Decrypted => self.has_decrypted,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,7 +168,8 @@ pub fn cache_dat_dir(cache_root: &Path, slug: &str, variant: DatVariant) -> Path
     let base = cache_root.join("dats").join(sanitize_slug(slug));
     match variant {
         DatVariant::Standard => base,
-        DatVariant::Serial => base.join("serial"),
+        DatVariant::Extras => base.join("extras"),
+        DatVariant::Decrypted => base.join("decrypted"),
     }
 }
 
@@ -166,7 +185,8 @@ pub fn datfile_url(slug: &str, variant: DatVariant) -> String {
     let encoded = urlencoding::encode(slug);
     match variant {
         DatVariant::Standard => format!("{REDUMP_BASE}/datfile/{encoded}"),
-        DatVariant::Serial => format!("{REDUMP_BASE}/datfile/{encoded}/serial,version"),
+        DatVariant::Extras => format!("{REDUMP_BASE}/extras/{encoded}"),
+        DatVariant::Decrypted => format!("{REDUMP_BASE}/decrypted/{encoded}"),
     }
 }
 
@@ -360,9 +380,10 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
         }
 
         let mut slug: Option<String> = None;
-        let mut has_serial_version = false;
         let mut has_cues = false;
         let mut has_sbi = false;
+        let mut has_extras = false;
+        let mut has_decrypted = false;
 
         for href_caps in href_re.captures_iter(downloads_html) {
             let href = href_caps.get(1).map(|m| m.as_str().trim()).unwrap_or("");
@@ -375,12 +396,7 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
                 .unwrap_or(href);
 
             if let Some(rest) = path.strip_prefix("/datfile/") {
-                if let Some(serial_slug) = rest.strip_suffix("/serial,version") {
-                    has_serial_version = true;
-                    if slug.is_none() {
-                        slug = Some(serial_slug.to_string());
-                    }
-                } else if !rest.contains('/') {
+                if !rest.contains('/') {
                     slug = Some(rest.to_string());
                 }
             } else if let Some(cues_slug) = path.strip_prefix("/cues/") {
@@ -393,6 +409,10 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
                 if slug.is_none() && !sbi_slug.contains('/') {
                     slug = Some(sbi_slug.to_string());
                 }
+            } else if path.starts_with("/extras/") {
+                has_extras = true;
+            } else if path.starts_with("/decrypted/") {
+                has_decrypted = true;
             }
         }
 
@@ -405,9 +425,10 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
         systems.push(SystemNameSlug {
             name,
             slug,
-            has_serial_version,
             has_cues,
             has_sbi,
+            has_extras,
+            has_decrypted,
         });
     }
 
@@ -464,58 +485,57 @@ pub fn read_dat_meta(app: &AppHandle, slug: &str, variant: DatVariant) -> Option
     read_json_file(&dat_meta_path(app, slug, variant))
 }
 
-fn list_downloaded_slugs(app: &AppHandle) -> Vec<String> {
-    let (settings, _) = crate::settings::load_settings(app);
-    let root = cache_root(app).join("dats");
-    let entries = match fs::read_dir(&root) {
-        Ok(entries) => entries,
-        Err(_) => return Vec::new(),
+/// Every cached DAT (system slug + variant), whether or not Redump still offers it.
+fn list_downloaded_dats(cache_root: &Path) -> Vec<(String, DatVariant)> {
+    let Ok(entries) = fs::read_dir(cache_root.join("dats")) else {
+        return Vec::new();
     };
 
-    let mut slugs = Vec::new();
+    let mut dats = Vec::new();
     for entry in entries.flatten() {
-        let Ok(file_type) = entry.file_type() else {
-            continue;
-        };
-        if !file_type.is_dir() {
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
             continue;
         }
         let name = entry.file_name().to_string_lossy().into_owned();
-        let variant = crate::settings::resolve_dat_variant(&settings, &name);
-        if let Some(meta) = read_dat_meta(app, &name, variant) {
-            if !meta.filename.is_empty() {
-                slugs.push(if meta.slug.is_empty() {
-                    name
-                } else {
-                    meta.slug
-                });
+        for variant in DatVariant::ALL {
+            let meta_path = cache_dat_dir(cache_root, &name, variant).join("meta.json");
+            let Some(meta) = read_json_file::<DatCacheMeta>(&meta_path) else {
+                continue;
+            };
+            if meta.filename.is_empty() {
+                continue;
             }
+            let slug = if meta.slug.is_empty() { name.clone() } else { meta.slug };
+            dats.push((slug, variant));
         }
     }
-    slugs
+    dats
 }
 
 fn enrich_systems(app: &AppHandle, systems: &[SystemNameSlug]) -> Vec<RedumpSystem> {
-    let (settings, _) = crate::settings::load_settings(app);
     systems
         .iter()
-        .map(|system| {
-            let variant = crate::settings::resolve_dat_variant(&settings, &system.slug);
-            let meta = read_dat_meta(app, &system.slug, variant);
-            RedumpSystem {
-                name: system.name.clone(),
-                slug: system.slug.clone(),
-                downloaded: Some(meta.as_ref().is_some_and(|m| !m.filename.is_empty())),
-                update_available: Some(
-                    meta.as_ref()
-                        .and_then(|m| m.update_available)
-                        .unwrap_or(false),
-                ),
-                cached_filename: meta.map(|m| m.filename),
-                has_serial_version: system.has_serial_version,
-                has_cues: system.has_cues,
-                has_sbi: system.has_sbi,
-            }
+        .map(|system| RedumpSystem {
+            name: system.name.clone(),
+            slug: system.slug.clone(),
+            dats: DatVariant::ALL
+                .into_iter()
+                .filter(|variant| system.offers(*variant))
+                .map(|variant| {
+                    let meta = read_dat_meta(app, &system.slug, variant);
+                    SystemDat {
+                        variant,
+                        downloaded: meta.as_ref().is_some_and(|m| !m.filename.is_empty()),
+                        update_available: meta
+                            .as_ref()
+                            .and_then(|m| m.update_available)
+                            .unwrap_or(false),
+                        cached_filename: meta.map(|m| m.filename),
+                    }
+                })
+                .collect(),
+            has_cues: system.has_cues,
+            has_sbi: system.has_sbi,
         })
         .collect()
 }
@@ -539,6 +559,7 @@ async fn scrape_systems_live(app: &AppHandle) -> Result<SystemListCache, String>
         return Err("Could not parse any systems from the Redump downloads page.".to_string());
     }
     let cache = SystemListCache {
+        schema: SYSTEM_LIST_SCHEMA,
         fetched_at: Some(now_iso()),
         systems,
     };
@@ -550,6 +571,7 @@ fn bundled_systems() -> SystemListCache {
     let systems: Vec<SystemNameSlug> =
         serde_json::from_str(BUNDLED_SYSTEMS_JSON).unwrap_or_default();
     SystemListCache {
+        schema: SYSTEM_LIST_SCHEMA,
         fetched_at: None,
         systems,
     }
@@ -560,7 +582,7 @@ pub async fn get_system_list(app: &AppHandle, force: bool) -> Result<ResolvedSys
 
     if !force {
         if let Some(ref cache) = cached {
-            if !cache.systems.is_empty() {
+            if !cache.systems.is_empty() && cache.schema == SYSTEM_LIST_SCHEMA {
                 return Ok(ResolvedSystemList {
                     systems: enrich_systems(app, &cache.systems),
                     source: RedumpSystemListSource::Cache,
@@ -611,6 +633,7 @@ pub fn maybe_refresh_system_list_in_background(app: AppHandle) {
         let cached: Option<SystemListCache> = read_json_file(&systems_cache_path(&app));
         if let Some(ref cache) = cached {
             if !cache.systems.is_empty()
+                && cache.schema == SYSTEM_LIST_SCHEMA
                 && is_fresh(cache.fetched_at.as_deref(), SYSTEM_LIST_TTL_MS)
             {
                 return;
@@ -699,17 +722,19 @@ pub async fn check_downloaded_updates(
     app: &AppHandle,
     force: bool,
 ) -> Result<ResolvedSystemList, String> {
-    let slugs = crate::settings::filter_downloaded_slugs(app, list_downloaded_slugs(app));
+    let (settings, _) = crate::settings::load_settings(app);
+    let dats: Vec<_> = list_downloaded_dats(&cache_root(app))
+        .into_iter()
+        .filter(|(slug, _)| crate::settings::allows_system_slug(&settings, slug))
+        .collect();
     let now = now_iso();
     let client = http_client(app)?;
     let app_clone = app.clone();
-    let (settings, _) = crate::settings::load_settings(app);
 
-    map_pool(slugs, HEAD_CONCURRENCY, move |slug| {
+    map_pool(dats, HEAD_CONCURRENCY, move |(slug, variant)| {
         let app = app_clone.clone();
         let client = client.clone();
         let now = now.clone();
-        let variant = crate::settings::resolve_dat_variant(&settings, &slug);
         async move {
             let Some(meta) = read_dat_meta(&app, &slug, variant) else {
                 return;
@@ -1151,11 +1176,37 @@ pub fn migrate_electron_cache_if_needed(app: &AppHandle) {
     }
 }
 
+/// 2.2 and earlier cached a separate Serial/Version DAT in `dats/{slug}/serial`. Redump
+/// folded those tags into the main DAT, so keep the copy only if it is the sole one.
+pub fn migrate_serial_cache(cache_root: &Path) {
+    let Ok(entries) = fs::read_dir(cache_root.join("dats")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let base = entry.path();
+        let serial = base.join("serial");
+        if !serial.is_dir() {
+            continue;
+        }
+        let result = if !base.join("meta.json").exists() && serial.join("data.dat").is_file() {
+            // Metadata last: a DAT counts as cached only once its meta.json is in place.
+            fs::rename(serial.join("data.dat"), base.join("data.dat"))
+                .and_then(|_| fs::rename(serial.join("meta.json"), base.join("meta.json")))
+        } else {
+            Ok(())
+        };
+        if let Err(err) = result.and_then(|_| fs::remove_dir_all(&serial)) {
+            log::warn!("Failed to migrate {}: {err}", serial.display());
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        cache_dat_dir, datfile_url, extra_url, parse_content_disposition_filename,
-        parse_systems_from_html, ExtraKind,
+        cache_dat_dir, datfile_url, extra_url, list_downloaded_dats, migrate_serial_cache,
+        parse_content_disposition_filename, parse_systems_from_html, ExtraKind, SystemListCache,
+        SYSTEM_LIST_SCHEMA,
     };
     use crate::types::DatVariant;
     use std::path::Path;
@@ -1166,13 +1217,11 @@ mod tests {
             <table>
               <tr><td>Sony <b>PlayStation</b></td><td>
                 <a href="/datfile/psx">Dat</a>
-                <a href="/datfile/psx/serial,version">Dat + Serial/Version</a>
                 <a href="/cues/psx">Cuesheets</a>
                 <a href="/sbi/psx">SBI</a>
               </td></tr>
               <tr><td>Nintendo&nbsp;GameCube</td><td>
                 <a href="/datfile/gc">Dat</a>
-                <a href="/datfile/gc/serial,version">Dat + Serial/Version</a>
               </td></tr>
               <tr><td>Sony PlayStation</td><td><a href="/datfile/psx">dup</a></td></tr>
               <tr><td></td><td><a href="/datfile/empty">x</a></td></tr>
@@ -1183,12 +1232,10 @@ mod tests {
         assert_eq!(systems.len(), 2);
         assert_eq!(systems[0].name, "Sony PlayStation");
         assert_eq!(systems[0].slug, "psx");
-        assert!(systems[0].has_serial_version);
         assert!(systems[0].has_cues);
         assert!(systems[0].has_sbi);
         assert_eq!(systems[1].name, "Nintendo GameCube");
         assert_eq!(systems[1].slug, "gc");
-        assert!(systems[1].has_serial_version);
         assert!(!systems[1].has_cues);
         assert!(!systems[1].has_sbi);
     }
@@ -1218,6 +1265,22 @@ mod tests {
                   </td>
                 </tr>
                 <tr>
+                  <td>Sega Saturn</td>
+                  <td class="downloads-version-cell"></td>
+                  <td class="download-links-cell">
+                    <a href="/datfile/SS">Datfile</a>
+                    <a href="/extras/SS">Extras Datfile</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Sony PlayStation 3</td>
+                  <td class="downloads-version-cell"></td>
+                  <td class="download-links-cell">
+                    <a href="/datfile/PS3">Datfile</a>
+                    <a href="/decrypted/PS3">Decrypted Datfile</a>
+                  </td>
+                </tr>
+                <tr>
                   <td>Sony PlayStation 2</td>
                   <td class="downloads-version-cell">2026-11-27</td>
                   <td class="download-links-cell bios-download-links-cell">
@@ -1228,7 +1291,7 @@ mod tests {
             </table>
         "#;
         let systems = parse_systems_from_html(html);
-        assert_eq!(systems.len(), 2);
+        assert_eq!(systems.len(), 4);
         assert_eq!(systems[0].name, "Acorn Archimedes & Risc PC");
         assert_eq!(systems[0].slug, "ARCH");
         assert!(systems[0].has_cues);
@@ -1236,6 +1299,11 @@ mod tests {
         assert_eq!(systems[1].slug, "MAC");
         assert!(!systems[1].has_cues);
         assert!(systems[1].has_sbi);
+        assert!(!systems[1].has_extras && !systems[1].has_decrypted);
+        assert_eq!(systems[2].slug, "SS");
+        assert!(systems[2].has_extras && !systems[2].has_decrypted);
+        assert_eq!(systems[3].slug, "PS3");
+        assert!(systems[3].has_decrypted && !systems[3].has_extras);
     }
 
     #[test]
@@ -1245,24 +1313,76 @@ mod tests {
             "https://redump.info/datfile/psx"
         );
         assert_eq!(
-            datfile_url("psx", DatVariant::Serial),
-            "https://redump.info/datfile/psx/serial,version"
+            datfile_url("SS", DatVariant::Extras),
+            "https://redump.info/extras/SS"
+        );
+        assert_eq!(
+            datfile_url("PS3", DatVariant::Decrypted),
+            "https://redump.info/decrypted/PS3"
         );
         assert_eq!(extra_url("psx", ExtraKind::Cues), "https://redump.info/cues/psx");
         assert_eq!(extra_url("psx", ExtraKind::Sbi), "https://redump.info/sbi/psx");
     }
 
     #[test]
-    fn cache_dat_dir_keeps_standard_layout_and_nests_serial() {
+    fn cache_dat_dir_keeps_standard_layout_and_nests_variants() {
         let root = Path::new("/tmp/cache");
+        let base = root.join("dats").join("SS");
+        assert_eq!(cache_dat_dir(root, "SS", DatVariant::Standard), base);
+        assert_eq!(cache_dat_dir(root, "SS", DatVariant::Extras), base.join("extras"));
+        assert_eq!(cache_dat_dir(root, "SS", DatVariant::Decrypted), base.join("decrypted"));
+    }
+
+    fn write_dat(dir: &Path, slug: &str, xml: &str) {
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(dir.join("data.dat"), xml).unwrap();
+        std::fs::write(
+            dir.join("meta.json"),
+            format!(r#"{{"slug":"{slug}","filename":"{slug}.zip","fetchedAt":"2026-12-01T00:00:00.000Z"}}"#),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn serial_cache_migrates_into_the_standard_dat() {
+        let root = std::env::temp_dir().join(format!("redump-serial-{}", std::process::id()));
+        let dats = root.join("dats");
+        // Only the serial copy: it becomes the main DAT.
+        write_dat(&dats.join("PSX").join("serial"), "PSX", "serial");
+        // Both copies: the main DAT wins.
+        write_dat(&dats.join("SS"), "SS", "main");
+        write_dat(&dats.join("SS").join("serial"), "SS", "serial");
+        write_dat(&dats.join("SS").join("extras"), "SS", "extras");
+
+        migrate_serial_cache(&root);
+
+        let read = |path: &str| std::fs::read_to_string(dats.join(path).join("data.dat")).unwrap();
+        assert_eq!(read("PSX"), "serial");
+        assert_eq!(read("SS"), "main");
+        assert_eq!(read("SS/extras"), "extras");
+        assert!(!dats.join("PSX/serial").exists());
+        assert!(!dats.join("SS/serial").exists());
+
+        let mut cached = list_downloaded_dats(&root);
+        cached.sort_by_key(|(slug, variant)| (slug.clone(), *variant as u8));
         assert_eq!(
-            cache_dat_dir(root, "psx", DatVariant::Standard),
-            root.join("dats").join("psx")
+            cached,
+            vec![
+                ("PSX".to_string(), DatVariant::Standard),
+                ("SS".to_string(), DatVariant::Standard),
+                ("SS".to_string(), DatVariant::Extras),
+            ]
         );
-        assert_eq!(
-            cache_dat_dir(root, "psx", DatVariant::Serial),
-            root.join("dats").join("psx").join("serial")
-        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn system_list_cached_before_extras_is_outdated() {
+        let cache: SystemListCache = serde_json::from_str(
+            r#"{"fetchedAt":"2026-12-29T00:00:00.000Z","systems":[{"name":"Sega Saturn","slug":"SS","hasSerialVersion":true,"hasCues":true}]}"#,
+        )
+        .expect("old cache loads");
+        assert_ne!(cache.schema, SYSTEM_LIST_SCHEMA);
     }
 
     #[test]

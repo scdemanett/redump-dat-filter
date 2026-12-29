@@ -78,15 +78,14 @@ export interface FilterPreviewResponse {
   filename?: string;
 }
 
-export type DatVariant = 'standard' | 'serial';
+/** Which of a system's DATs: the main one, or an additional DAT some systems offer. */
+export type DatVariant = 'standard' | 'extras' | 'decrypted';
 
 export interface AppSettings {
   defaultRegions: string[];
   defaultSaveDir: string | null;
   showAllSystems: boolean;
   visibleSystemSlugs: string[];
-  preferSerialVersion: boolean;
-  systemDatVariants: Record<string, DatVariant>;
 }
 
 export interface GetSettingsResponse {
@@ -111,13 +110,18 @@ export interface SaveFilterResponse {
 
 export type RedumpSystemListSource = 'live' | 'cache' | 'bundled';
 
+export interface SystemDat {
+  variant: DatVariant;
+  downloaded: boolean;
+  updateAvailable: boolean;
+  cachedFilename?: string;
+}
+
 export interface RedumpSystem {
   name: string;
   slug: string;
-  downloaded?: boolean;
-  updateAvailable?: boolean;
-  cachedFilename?: string;
-  hasSerialVersion?: boolean;
+  /** The DATs this system offers; the main one always comes first. */
+  dats: SystemDat[];
   hasCues?: boolean;
   hasSbi?: boolean;
 }
@@ -146,7 +150,7 @@ export interface CheckUpdatesResponse {
 export interface DownloadSystemRequest {
   slug: string;
   force?: boolean;
-  serialVersion?: boolean;
+  variant?: DatVariant;
 }
 
 export interface DownloadSystemResponse {

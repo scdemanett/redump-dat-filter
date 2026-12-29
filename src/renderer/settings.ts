@@ -8,30 +8,15 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   defaultRegions: [...DEFAULT_REGIONS],
   defaultSaveDir: null,
   showAllSystems: true,
-  visibleSystemSlugs: [],
-  preferSerialVersion: false,
-  systemDatVariants: {}
+  visibleSystemSlugs: []
 };
 
-export function resolveDatVariant(
-  settings: Pick<AppSettings, 'preferSerialVersion' | 'systemDatVariants'>,
-  slug?: string | null
-): DatVariant {
-  if (slug && settings.systemDatVariants[slug]) {
-    return settings.systemDatVariants[slug];
-  }
-  return settings.preferSerialVersion ? 'serial' : 'standard';
-}
-
-export function isSerialVersionDat(data: LoadedDatPayload): boolean {
-  const haystack = [
-    data.originalFilename,
-    data.header.description ?? '',
-    data.descriptor,
-    data.normalizedDescriptor,
-    data.filePath
-  ].join('\n');
-  return /\(\s*serial\s*,\s*version\s*\)/i.test(haystack) || /[\\/]serial[\\/]data\.dat$/i.test(data.filePath);
+/** Tell a Redump extras or decrypted DAT from a main one, by its header or cache folder. */
+export function detectDatVariant(data: LoadedDatPayload): DatVariant {
+  const cached = /[\\/]dats[\\/][^\\/]+[\\/](extras|decrypted)[\\/]data\.dat$/i.exec(data.filePath);
+  const named = / - (extras|decrypted)$/i.exec(data.header.name.trim());
+  const variant = (cached ?? named)?.[1].toLowerCase();
+  return variant === 'extras' || variant === 'decrypted' ? variant : 'standard';
 }
 
 export function filterVisibleSystems<T extends { slug: string }>(
@@ -88,8 +73,6 @@ export async function loadAppSettings(): Promise<AppSettings> {
     ...DEFAULT_APP_SETTINGS,
     ...settings,
     visibleSystemSlugs,
-    showAllSystems: settings.showAllSystems ?? visibleSystemSlugs.length === 0,
-    preferSerialVersion: settings.preferSerialVersion ?? false,
-    systemDatVariants: settings.systemDatVariants ?? {}
+    showAllSystems: settings.showAllSystems ?? visibleSystemSlugs.length === 0
   };
 }

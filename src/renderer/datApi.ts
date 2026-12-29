@@ -7,6 +7,7 @@ import type {
   CheckUpdatesResponse,
   CurrentDatResponse,
   DownloadSystemResponse,
+  DatVariant,
   ExtraDownloadKind,
   DownloadExtraResponse,
   DatLoadProgress,
@@ -54,11 +55,11 @@ export const datAPI = {
   checkUpdates: (force?: boolean): Promise<CheckUpdatesResponse> =>
     invoke('check_updates', { force: Boolean(force) }),
 
-  downloadSystem: (slug: string, force?: boolean, serialVersion?: boolean): Promise<DownloadSystemResponse> =>
+  downloadSystem: (slug: string, force?: boolean, variant?: DatVariant): Promise<DownloadSystemResponse> =>
     invoke('download_system', {
       slug,
       force: Boolean(force),
-      serialVersion: serialVersion ?? null
+      variant: variant ?? null
     }),
 
   updateAllSystems: (): Promise<UpdateAllResponse> => invoke('update_all_systems'),

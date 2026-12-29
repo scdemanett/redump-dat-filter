@@ -26,9 +26,10 @@ while ((rowMatch = rowRe.exec(html))) {
 
   const downloadsHtml = rowMatch[2];
   let slug;
-  let hasSerialVersion = false;
   let hasCues = false;
   let hasSbi = false;
+  let hasExtras = false;
+  let hasDecrypted = false;
 
   let hrefMatch;
   hrefRe.lastIndex = 0;
@@ -40,10 +41,7 @@ while ((rowMatch = rowRe.exec(html))) {
     const pathPart = href.replace(/^https?:\/\/redump\.info/i, '');
     if (pathPart.startsWith('/datfile/')) {
       const rest = pathPart.slice('/datfile/'.length);
-      if (rest.endsWith('/serial,version')) {
-        hasSerialVersion = true;
-        slug ??= rest.slice(0, -'/serial,version'.length);
-      } else if (!rest.includes('/')) {
+      if (!rest.includes('/')) {
         slug = rest;
       }
     } else if (pathPart.startsWith('/cues/')) {
@@ -58,6 +56,10 @@ while ((rowMatch = rowRe.exec(html))) {
       if (!slug && !rest.includes('/')) {
         slug = rest;
       }
+    } else if (pathPart.startsWith('/extras/')) {
+      hasExtras = true;
+    } else if (pathPart.startsWith('/decrypted/')) {
+      hasDecrypted = true;
     }
   }
 
@@ -68,9 +70,10 @@ while ((rowMatch = rowRe.exec(html))) {
   systems.push({
     name,
     slug,
-    hasSerialVersion,
     hasCues,
-    hasSbi
+    hasSbi,
+    hasExtras,
+    hasDecrypted
   });
 }
 

@@ -1414,6 +1414,34 @@ mod tests {
         assert!(result.header.name.contains("(USA, Japan)"));
     }
 
+    #[test]
+    fn extras_dat_keeps_its_name_when_filtered() {
+        let xml = r#"<?xml version="1.0"?>
+<datafile>
+	<header>
+		<name>Sega - Saturn - Extras</name>
+		<description>Sega - Saturn - Extras - Datfile (1) (2026-12-27 15-43-26)</description>
+		<version>2026-12-27 15-43-26</version>
+	</header>
+	<game name="CD-G Test Disc (Japan) (v1.0)" id="122732">
+		<version>1.0</version>
+		<rom name="CD-G Test Disc (Japan) (v1.0).cdg" size="31967904" crc="23094aa4"/>
+	</game>
+</datafile>"#;
+        let parsed = parse_dat(xml).expect("parse extras DAT");
+        let result = filter_dat_by_regions(
+            &parsed,
+            &["Japan".to_string()],
+            Some("Sega - Saturn - Extras - Datfile (1) (2026-12-27 15-43-26).dat"),
+        )
+        .unwrap();
+        assert_eq!(
+            result.filename,
+            "Sega - Saturn - Extras (Japan) - Datfile (1) (2026-12-27 15-43-26).dat"
+        );
+        assert!(result.xml.contains(".cdg"));
+    }
+
     fn sample_variant_dat(serial_version: bool) -> String {
         let descriptor = if serial_version {
             "Datfile (serial,version)"

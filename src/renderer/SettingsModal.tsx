@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 
-import { CANONICAL_REGION_LIST, type AppSettings, type DatVariant, type RedumpSystem } from '../shared';
-import { DatVariantToggle } from './DatVariantToggle';
+import { CANONICAL_REGION_LIST, type AppSettings, type RedumpSystem } from '../shared';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -207,18 +206,6 @@ export function SettingsModal({
         </section>
 
         <section className="settings-section">
-          <h3>DAT File</h3>
-          <p className="panel-description">Default Redump DAT download. Systems can override this on the main screen.</p>
-          <DatVariantToggle
-            value={draft.preferSerialVersion ? 'serial' : 'standard'}
-            onChange={(value: DatVariant) =>
-              setDraft((current) => ({ ...current, preferSerialVersion: value === 'serial' }))
-            }
-            disabled={saving}
-          />
-        </section>
-
-        <section className="settings-section">
           <h3>Default Save Folder</h3>
           <p className="panel-description">
             The save dialog opens in this folder. After you save a DAT, this updates to the folder you used.
@@ -304,9 +291,9 @@ export function SettingsModal({
                 {filteredSystems.map((system) => {
                   const checked =
                     draft.showAllSystems || draft.visibleSystemSlugs.includes(system.slug);
-                  const badge = system.updateAvailable
+                  const badge = system.dats.some((dat) => dat.updateAvailable)
                     ? 'update'
-                    : system.downloaded
+                    : system.dats.some((dat) => dat.downloaded)
                       ? 'cached'
                       : null;
                   return (

@@ -6,7 +6,7 @@ use crate::types::{
   AppSettings, AppUpdateStatus, BatchFailure, CheckUpdatesResponse, CurrentDatResponse,
   DatLoadPhase, DatVariant, DownloadExtraResponse, DownloadSystemResponse, FilterPreviewResponse,
   GetSettingsResponse, ListSystemsResponse, LoadFromPathResponse, LoadedDatPayload,
-  OpenDatResponse, RedumpSystem, SaveAllFilteredResponse, SaveFilterResponse, UpdateAllResponse,
+  OpenDatResponse, RedumpSystem, SaveAllFilteredResponse, SaveFilterResponse, UpdateAllResponse, SystemDat,
 };
 use std::path::Path;
 use std::sync::Mutex;
@@ -392,10 +392,9 @@ pub async fn check_updates(app: AppHandle, force: Option<bool>) -> CheckUpdatesR
       let update_count = result
         .systems
         .iter()
-        .filter(|system| {
-          system.update_available.unwrap_or(false)
-            && settings::allows_system_slug(&settings, &system.slug)
-        })
+        .filter(|system| settings::allows_system_slug(&settings, &system.slug))
+        .flat_map(|system| &system.dats)
+        .filter(|dat| dat.update_available)
         .count();
       CheckUpdatesResponse {
         success: true,
@@ -423,7 +422,7 @@ pub async fn download_system(
   state: State<'_, LoadedDatState>,
   slug: String,
   force: Option<bool>,
-  serial_version: Option<bool>,
+  variant: Option<DatVariant>,
 ) -> Result<DownloadSystemResponse, String> {
   if slug.trim().is_empty() {
     return Ok(DownloadSystemResponse {
@@ -434,12 +433,7 @@ pub async fn download_system(
     });
   }
 
-  let variant = serial_version
-    .map(DatVariant::from_serial_flag)
-    .unwrap_or_else(|| {
-      let (loaded, _) = settings::load_settings(&app);
-      settings::resolve_dat_variant(&loaded, slug.trim())
-    });
+  let variant = variant.unwrap_or(DatVariant::Standard);
 
   Ok(
     match redump_download::download_or_load_system(&app, &slug, force.unwrap_or(false), variant).await {
@@ -506,14 +500,28 @@ async fn visible_systems_where(
   )
 }
 
+/// Each DAT matching `predicate` of every visible system, paired with its system.
+async fn visible_dats_where(
+  app: &AppHandle,
+  settings: &AppSettings,
+  predicate: impl Fn(&SystemDat) -> bool,
+) -> Result<Vec<(RedumpSystem, SystemDat)>, String> {
+  let systems = visible_systems_where(app, settings, |_| true).await?;
+  Ok(
+    systems
+      .into_iter()
+      .flat_map(|system| {
+        let dats: Vec<_> = system.dats.iter().filter(|dat| predicate(dat)).cloned().collect();
+        dats.into_iter().map(move |dat| (system.clone(), dat))
+      })
+      .collect(),
+  )
+}
+
 #[tauri::command]
 pub async fn update_all_systems(app: AppHandle) -> UpdateAllResponse {
   let (settings, _) = settings::load_settings(&app);
-  let pending = match visible_systems_where(&app, &settings, |system| {
-    system.update_available.unwrap_or(false)
-  })
-  .await
-  {
+  let pending = match visible_dats_where(&app, &settings, |dat| dat.update_available).await {
     Ok(pending) => pending,
     Err(error) => {
       return UpdateAllResponse {
@@ -526,14 +534,14 @@ pub async fn update_all_systems(app: AppHandle) -> UpdateAllResponse {
   let total = pending.len();
   let mut updated = Vec::new();
   let mut failed = Vec::new();
-  for (index, system) in pending.into_iter().enumerate() {
-    let variant = settings::resolve_dat_variant(&settings, &system.slug);
-    let label = format!("{} ({} of {total})", system.name, index + 1);
-    match redump_download::download_and_cache_dat(&app, &system.slug, variant, &label).await {
+  for (index, (system, dat)) in pending.into_iter().enumerate() {
+    let name = dat.variant.describe(&system.name);
+    let label = format!("{name} ({} of {total})", index + 1);
+    match redump_download::download_and_cache_dat(&app, &system.slug, dat.variant, &label).await {
       Ok(_) => updated.push(system.slug),
       Err(error) => failed.push(BatchFailure {
         slug: system.slug,
-        name: system.name,
+        name,
         error,
       }),
     }
@@ -581,11 +589,7 @@ fn save_filtered_from_cache(
 #[tauri::command]
 pub async fn save_all_filtered(app: AppHandle) -> SaveAllFilteredResponse {
   let (settings, _) = settings::load_settings(&app);
-  let cached = match visible_systems_where(&app, &settings, |system| {
-    system.downloaded.unwrap_or(false)
-  })
-  .await
-  {
+  let cached = match visible_dats_where(&app, &settings, |dat| dat.downloaded).await {
     Ok(cached) => cached,
     Err(error) => {
       return SaveAllFilteredResponse {
@@ -619,21 +623,21 @@ pub async fn save_all_filtered(app: AppHandle) -> SaveAllFilteredResponse {
   let total = cached.len();
   let mut saved = Vec::new();
   let mut failed = Vec::new();
-  for (index, system) in cached.into_iter().enumerate() {
+  for (index, (system, dat)) in cached.into_iter().enumerate() {
+    let name = dat.variant.describe(&system.name);
     redump_download::emit_dat_progress(
       &app,
       DatLoadPhase::Parsing,
       Some((index * 100 / total) as u8),
-      format!("Filtering {} ({} of {total})…", system.name, index + 1),
+      format!("Filtering {name} ({} of {total})…", index + 1),
     );
     tokio::task::yield_now().await;
 
-    let variant = settings::resolve_dat_variant(&settings, &system.slug);
     let source_filename = redump_download::replace_zip_with_dat(
-      system.cached_filename.as_deref().unwrap_or("data.dat"),
+      dat.cached_filename.as_deref().unwrap_or("data.dat"),
     );
     match save_filtered_from_cache(
-      &redump_download::dat_file_path(&app, &system.slug, variant),
+      &redump_download::dat_file_path(&app, &system.slug, dat.variant),
       &source_filename,
       &settings.default_regions,
       &directory,
@@ -641,7 +645,7 @@ pub async fn save_all_filtered(app: AppHandle) -> SaveAllFilteredResponse {
       Ok(filename) => saved.push(filename),
       Err(error) => failed.push(BatchFailure {
         slug: system.slug,
-        name: system.name,
+        name,
         error,
       }),
     }

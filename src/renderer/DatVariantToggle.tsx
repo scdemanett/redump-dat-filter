@@ -1,45 +1,40 @@
 import type { DatVariant } from '../shared';
 
 interface DatVariantToggleProps {
+  /** The DATs the selected system offers, in display order. */
+  options: DatVariant[];
   value: DatVariant;
   onChange: (value: DatVariant) => void;
   disabled?: boolean;
-  compact?: boolean;
 }
 
-export function DatVariantToggle({
-  value,
-  onChange,
-  disabled = false,
-  compact = false
-}: DatVariantToggleProps) {
+const LABELS: Record<DatVariant, { label: string; title: string }> = {
+  standard: { label: 'DAT', title: 'Main DAT' },
+  extras: { label: 'Extras', title: 'Extras DAT: additional files for this system’s discs' },
+  decrypted: { label: 'Decrypted', title: 'Decrypted DAT: hashes of the decrypted disc images' }
+};
+
+export function DatVariantToggle({ options, value, onChange, disabled = false }: DatVariantToggleProps) {
   return (
     <div
-      className={`theme-toggle${compact ? ' theme-toggle--compact' : ''}${disabled ? ' is-disabled' : ''}`}
+      className={`theme-toggle theme-toggle--compact${disabled ? ' is-disabled' : ''}`}
       role="group"
-      aria-label="DAT variant"
+      aria-label="DAT type"
       aria-disabled={disabled}
     >
-      <button
-        type="button"
-        className={`theme-toggle__option ${value === 'standard' ? 'is-active' : ''}`}
-        onClick={() => onChange('standard')}
-        aria-pressed={value === 'standard'}
-        disabled={disabled}
-        title="Standard DAT"
-      >
-        <span>DAT</span>
-      </button>
-      <button
-        type="button"
-        className={`theme-toggle__option ${value === 'serial' ? 'is-active' : ''}`}
-        onClick={() => onChange('serial')}
-        aria-pressed={value === 'serial'}
-        disabled={disabled}
-        title="DAT + Serial/Version"
-      >
-        <span>DAT + Serial/Version</span>
-      </button>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          className={`theme-toggle__option ${value === option ? 'is-active' : ''}`}
+          onClick={() => onChange(option)}
+          aria-pressed={value === option}
+          disabled={disabled}
+          title={LABELS[option].title}
+        >
+          <span>{LABELS[option].label}</span>
+        </button>
+      ))}
     </div>
   );
 }
