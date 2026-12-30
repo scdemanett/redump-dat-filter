@@ -11,11 +11,11 @@ Cross-platform Tauri desktop application for trimming Redump.org DAT collections
 
 ### Main window
 
-![Main window with a filtered PlayStation DAT preview](docs/screenshots/main.webp)
+![Main window with a filtered PlayStation DAT preview](docs/screenshots/redump-dat-filter-v230.webp)
 
 ### Settings
 
-![Settings window with visible systems and default region filters](docs/screenshots/settings.webp)
+![Settings window with visible systems and default region filters](docs/screenshots/redump-dat-filter-settings-v230.webp)
 
 ## Features
 
