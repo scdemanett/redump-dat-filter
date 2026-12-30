@@ -11,7 +11,8 @@ interface DatVariantToggleProps {
 const LABELS: Record<DatVariant, { label: string; title: string }> = {
   standard: { label: 'DAT', title: 'Main DAT' },
   extras: { label: 'Extras', title: 'Extras DAT: additional files for this system’s discs' },
-  decrypted: { label: 'Decrypted', title: 'Decrypted DAT: hashes of the decrypted disc images' }
+  decrypted: { label: 'Decrypted', title: 'Decrypted DAT: hashes of the decrypted disc images' },
+  bios: { label: 'BIOS', title: 'BIOS DAT: always saved complete, without region filtering' }
 };
 
 export function DatVariantToggle({ options, value, onChange, disabled = false }: DatVariantToggleProps) {

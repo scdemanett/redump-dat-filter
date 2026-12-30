@@ -1,0 +1,87 @@
+name: Redump check
+
+# Reads the live redump.info downloads page with the app's own code, so a change
+# there shows up as an issue the next morning instead of as a bug report later.
+#
+# - Something changed or broke: one issue labelled redump-check is opened, or the
+#   open one updated. It closes itself once the check passes.
+# - Redump is unreachable after retries: this run fails and no issue is opened.
+on:
+  schedule:
+    # Nightly, 07:23 UTC.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Forks can run it by hand, but don't check Redump every night.
+    if: github.event_name != 'schedule' || github.repository == 'scdemanett/redump-dat-filter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: redump-check
+
+      # The page is read every night. One small file of each kind is downloaded only
+      # on Mondays, on manual runs, and while an issue is open (so that it is closed
+      # only when the downloads work too), to go easy on Redump's server.
+      - name: Decide whether to test downloads
+        run: |
+          open=$(gh issue list --label redump-check --state open --json number --jq length)
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$(date -u +%u)" = 1 ] || [ "$open" -gt 0 ]; then
+            echo "REDUMP_CHECK_DOWNLOADS=1" >> "$GITHUB_ENV"
+          fi
+
+      # Fails when anything is off; the next step decides what that means.
+      - name: Check redump.info
+        continue-on-error: true
+        working-directory: src-tauri
+        env:
+          REDUMP_CHECK_DIR: ${{ runner.temp }}
+        run: cargo test --lib live_redump_check -- --ignored --nocapture
+
+      - name: Report the result
+        run: bash scripts/redump-check-issue.sh "$RUNNER_TEMP"
+
+  # GitHub disables scheduled workflows in public repos after 60 days without
+  # repository activity, and scheduled runs don't count as activity. Enabling the
+  # workflow while it is still enabled restarts that countdown without a dummy
+  # commit. Separate job so it still runs when the check itself fails.
+  keepalive:
+    if: github.event_name != 'schedule' || github.repository == 'scdemanett/redump-dat-filter'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Restart the 60-day inactivity countdown
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/redump-check.yml/enable"

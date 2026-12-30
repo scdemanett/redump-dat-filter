@@ -1,5 +1,7 @@
 use crate::app_updater::{self, UpdaterState};
-use crate::dat_parser::{filter_dat_by_regions, parse_dat, ParsedDat};
+use crate::dat_parser::{
+  complete_dat, filter_dat_by_regions, parse_dat, FilteredDatResult, ParsedDat,
+};
 use crate::redump_download;
 use crate::settings;
 use crate::types::{
@@ -17,6 +19,33 @@ pub struct LoadedDat {
   pub source_path: String,
   pub original_filename: String,
   pub parsed: ParsedDat,
+  /// The source text of a DAT that is saved complete, without region filtering (BIOS).
+  complete_xml: Option<String>,
+}
+
+impl LoadedDat {
+  fn new(
+    source_path: String,
+    original_filename: String,
+    xml: String,
+    variant: DatVariant,
+  ) -> Result<Self, String> {
+    let parsed = parse_dat(&xml)?;
+    let complete = variant == DatVariant::Bios || parsed.is_bios();
+    Ok(Self {
+      source_path,
+      original_filename,
+      parsed,
+      complete_xml: complete.then_some(xml),
+    })
+  }
+
+  fn filter(&self, regions: &[String]) -> Result<FilteredDatResult, String> {
+    match &self.complete_xml {
+      Some(xml) => complete_dat(&self.parsed, xml, &self.original_filename),
+      None => filter_dat_by_regions(&self.parsed, regions, Some(&self.original_filename)),
+    }
+  }
 }
 
 pub struct LoadedDatState(pub Mutex<Option<LoadedDat>>);
@@ -26,7 +55,12 @@ fn build_loaded_payload(state: &LoadedDat) -> LoadedDatPayload {
     file_path: state.source_path.clone(),
     original_filename: state.original_filename.clone(),
     header: state.parsed.header.clone(),
-    regions: state.parsed.available_regions.clone(),
+    regions: if state.complete_xml.is_some() {
+      Vec::new()
+    } else {
+      state.parsed.available_regions.clone()
+    },
+    region_filter: state.complete_xml.is_none(),
     total_games: state.parsed.games.len(),
     descriptor: state.parsed.descriptor.clone(),
     normalized_descriptor: state.parsed.normalized_descriptor.clone(),
@@ -46,17 +80,12 @@ async fn load_state_from_file(app: &AppHandle, file_path: &str) -> Result<Loaded
     .map_err(|e| format!("Failed to read DAT file: {e}"))?;
   redump_download::emit_dat_progress(app, DatLoadPhase::Parsing, None, "Parsing DAT…");
   tokio::task::yield_now().await;
-  let parsed = parse_dat(&xml)?;
   let original_filename = Path::new(file_path)
     .file_name()
     .and_then(|s| s.to_str())
     .unwrap_or("data.dat")
     .to_string();
-  Ok(LoadedDat {
-    source_path: file_path.to_string(),
-    original_filename,
-    parsed,
-  })
+  LoadedDat::new(file_path.to_string(), original_filename, xml, DatVariant::Standard)
 }
 
 #[tauri::command]
@@ -192,7 +221,7 @@ pub fn preview_filter(
     };
   };
 
-  match filter_dat_by_regions(&loaded.parsed, &regions, Some(&loaded.original_filename)) {
+  match loaded.filter(&regions) {
     Ok(result) => FilterPreviewResponse {
       success: true,
       error: None,
@@ -217,7 +246,7 @@ pub async fn save_filtered(
   regions: Vec<String>,
   target_path: Option<String>,
 ) -> Result<SaveFilterResponse, String> {
-  let (xml, filename, header, summary, fallback_dir) = {
+  let (xml, filename, header, summary, fallback_dir, title) = {
     let guard = state.0.lock().map_err(|e| e.to_string())?;
     let Some(loaded) = guard.as_ref() else {
       return Ok(SaveFilterResponse {
@@ -231,8 +260,7 @@ pub async fn save_filtered(
       });
     };
 
-    let result = match filter_dat_by_regions(&loaded.parsed, &regions, Some(&loaded.original_filename))
-    {
+    let result = match loaded.filter(&regions) {
       Ok(r) => r,
       Err(error) => {
         return Ok(SaveFilterResponse {
@@ -257,6 +285,11 @@ pub async fn save_filtered(
       result.header,
       result.summary,
       fallback_dir,
+      if loaded.complete_xml.is_some() {
+        "Save complete DAT file"
+      } else {
+        "Save filtered DAT file"
+      },
     )
   };
 
@@ -268,7 +301,7 @@ pub async fn save_filtered(
     let mut dialog = app
       .dialog()
       .file()
-      .set_title("Save filtered DAT file")
+      .set_title(title)
       .add_filter("Redump DAT", &["dat", "xml"])
       .set_file_name(&filename);
 
@@ -440,13 +473,13 @@ pub async fn download_system(
       Ok(downloaded) => {
         redump_download::emit_dat_progress(&app, DatLoadPhase::Parsing, None, "Parsing DAT…");
         tokio::task::yield_now().await;
-        match parse_dat(&downloaded.xml) {
-          Ok(parsed) => {
-            let loaded = LoadedDat {
-              source_path: downloaded.source_path,
-              original_filename: downloaded.original_filename,
-              parsed,
-            };
+        match LoadedDat::new(
+          downloaded.source_path,
+          downloaded.original_filename,
+          downloaded.xml,
+          variant,
+        ) {
+          Ok(loaded) => {
             let data = build_loaded_payload(&loaded);
             match state.0.lock() {
               Ok(mut guard) => {
@@ -560,15 +593,25 @@ pub async fn update_all_systems(app: AppHandle) -> UpdateAllResponse {
 }
 
 /// Filter one cached DAT by the default regions and write it into `directory`.
+/// BIOS DATs are written complete.
 fn save_filtered_from_cache(
   cached_path: &Path,
+  variant: DatVariant,
   source_filename: &str,
   default_regions: &[String],
   directory: &Path,
 ) -> Result<String, String> {
   let xml = std::fs::read_to_string(cached_path)
     .map_err(|e| format!("Failed to read cached DAT: {e}"))?;
+  let save = |result: FilteredDatResult| {
+    std::fs::write(directory.join(&result.filename), result.xml.as_bytes())
+      .map_err(|e| format!("Failed to save {}: {e}", result.filename))?;
+    Ok(result.filename)
+  };
   let parsed = parse_dat(&xml)?;
+  if variant == DatVariant::Bios {
+    return save(complete_dat(&parsed, &xml, source_filename)?);
+  }
 
   // Same selection the UI applies on load: default regions this DAT actually has.
   let regions: Vec<String> = default_regions
@@ -580,10 +623,7 @@ fn save_filtered_from_cache(
     return Err("No games in the default regions.".into());
   }
 
-  let result = filter_dat_by_regions(&parsed, &regions, Some(source_filename))?;
-  std::fs::write(directory.join(&result.filename), result.xml.as_bytes())
-    .map_err(|e| format!("Failed to save {}: {e}", result.filename))?;
-  Ok(result.filename)
+  save(filter_dat_by_regions(&parsed, &regions, Some(source_filename))?)
 }
 
 #[tauri::command]
@@ -638,6 +678,7 @@ pub async fn save_all_filtered(app: AppHandle) -> SaveAllFilteredResponse {
     );
     match save_filtered_from_cache(
       &redump_download::dat_file_path(&app, &system.slug, dat.variant),
+      dat.variant,
       &source_filename,
       &settings.default_regions,
       &directory,
@@ -879,4 +920,29 @@ pub async fn install_update(
   updater: State<'_, UpdaterState>,
 ) -> Result<AppUpdateStatus, String> {
   Ok(app_updater::install_app_update(&app, &updater).await)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::save_filtered_from_cache;
+  use crate::types::DatVariant;
+
+  #[test]
+  fn save_all_writes_bios_dats_complete() {
+    let dir = std::env::temp_dir().join(format!("redump-bios-save-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let xml = "<datafile>\n\t<header><name>Sony - PlayStation - BIOS Images</name></header>\n\t<machine name=\"ps-10j\"/>\n</datafile>\n";
+    let cached = dir.join("data.dat");
+    std::fs::write(&cached, xml).unwrap();
+
+    let save = |variant| {
+      let regions = ["USA".to_string()];
+      save_filtered_from_cache(&cached, variant, "PS1 BIOS (1).dat", &regions, &dir)
+    };
+    assert_eq!(save(DatVariant::Bios).unwrap(), "PS1 BIOS (1).dat");
+    assert_eq!(std::fs::read_to_string(dir.join("PS1 BIOS (1).dat")).unwrap(), xml);
+    // Any other DAT with nothing in the default regions is still skipped.
+    assert!(save(DatVariant::Standard).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+  }
 }

@@ -20,7 +20,7 @@ Cross-platform Tauri desktop application for trimming Redump.org DAT collections
 ## Features
 
 - Download the latest Redump DAT for a system directly from [redump.info](https://redump.info/downloads) (no manual browser download required).
-- Download the **Extras** or **Decrypted** DAT for the systems that have one (cached separately).
+- Download the **Extras**, **Decrypted** or **BIOS** DAT for the systems that have one (cached separately). BIOS DATs don't list regions, so they are never filtered and always saved complete.
 - Download cuesheets and SBI archives from the Save menu when Redump provides them.
 - Batch actions for all visible systems: update every DAT with an update available, save all filtered DATs to a folder, and download all cuesheets or SBI archives.
 - Live system list with disk cache and manual refresh so new Redump systems appear without an app update.
@@ -60,14 +60,14 @@ The development script starts Vite for the renderer and launches the Tauri windo
 ### Download from Redump
 
 1. In **Download from Redump**, search/select a system. Selection alone does not download.
-2. For systems with more than one DAT, optionally switch from **DAT** to **Extras** or **Decrypted**, then click **Download & Load** (or **Load** / **Download update** when a cached DAT exists). Progress shows checking, download percent, extract, and parse.
-3. The app HEADs the Redump DAT URL when a cache exists; if the `Content-Disposition` filename is unchanged it reuses the cached file. Otherwise it downloads the ZIP, unzips the `.dat`, and loads it into the filter UI.
+2. For systems with more than one DAT, optionally switch from **DAT** to **Extras**, **Decrypted** or **BIOS**, then click **Download & Load** (or **Load** / **Download update** when a cached DAT exists). Progress shows checking, download percent, extract, and parse.
+3. The app HEADs the Redump DAT URL when a cache exists; if the `Content-Disposition` filename is unchanged it reuses the cached file. Otherwise it downloads the DAT (unzipping it if needed) and loads it into the filter UI.
 4. Use **Refresh systems** to re-scrape the Redump downloads list. Use **Check updates** / **Force refresh** as needed.
 
 Caches live under the Tauri app data directory (not next to the binary), e.g. `%APPDATA%\com.redump.filter\cache\` on Windows:
 
 - `redump-systems.json` — system list (refreshed in the background when older than 7 days)
-- `dats/{slug}/` — cached main DAT + `meta.json`; other DATs live in `dats/{slug}/extras/` and `dats/{slug}/decrypted/`
+- `dats/{slug}/` — cached main DAT + `meta.json`; other DATs live in `dats/{slug}/extras/`, `dats/{slug}/decrypted/` and `dats/{slug}/bios/`
 
 On first launch after upgrading from the Electron 1.x app, an existing Electron cache under `%APPDATA%\redump-dat-filter\cache\` is copied automatically when the Tauri cache is empty.
 
@@ -75,8 +75,8 @@ On first launch after upgrading from the Electron 1.x app, an existing Electron 
 
 The **All visible systems** row works on every system in your visible list (Settings), without loading each one:
 
-- **Update All** re-downloads every DAT with an update available for the visible systems, including Extras and Decrypted DATs you have downloaded.
-- **Save All Filtered** asks for a folder once, then filters every downloaded DAT of the visible systems by your default regions and saves them there. DATs with no games in those regions are skipped and reported.
+- **Update All** re-downloads every DAT with an update available for the visible systems, including Extras, Decrypted and BIOS DATs you have downloaded.
+- **Save All Filtered** asks for a folder once, then filters every downloaded DAT of the visible systems by your default regions and saves them there. DATs with no games in those regions are skipped and reported. BIOS DATs are saved complete.
 - The arrow next to **Save All Filtered** offers **Download All Cuesheets** / **Download All SBI** for every visible system that provides them.
 
 Existing files with the same name in the chosen folder are overwritten.

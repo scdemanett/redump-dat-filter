@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { openUrl } from '@tauri-apps/plugin-opener';
 
 import type {
   AppSettings,
@@ -26,6 +27,8 @@ import {
 } from './settings';
 import { SettingsModal, type ThemeMode } from './SettingsModal';
 import { ContextCopyMenu } from './ContextCopyMenu';
+
+const REDUMP_URL = 'https://redump.info';
 
 const numberFormatter = new Intl.NumberFormat();
 
@@ -728,7 +731,7 @@ function App() {
       }
 
       const savedCount = response.saved.length;
-      const summary = `Saved ${savedCount} filtered DAT${savedCount === 1 ? '' : 's'} to ${response.directory ?? 'the selected folder'}.`;
+      const summary = `Saved ${savedCount} DAT${savedCount === 1 ? '' : 's'} to ${response.directory ?? 'the selected folder'}.`;
       if (response.failed.length > 0) {
         setError(`${summary} ${formatBatchFailures(response.failed)}`);
       } else {
@@ -879,7 +882,7 @@ function App() {
       }
 
       const destination = response.filename ?? response.savedPath ?? 'filtered.dat';
-      setInfo(`Filtered DAT saved as ${destination}`);
+      setInfo(`${loadedDat.regionFilter ? 'Filtered' : 'Complete'} DAT saved as ${destination}`);
 
       try {
         const latest = await datAPI.getSettings();
@@ -938,12 +941,18 @@ function App() {
     [selectedSlug]
   );
 
+  // BIOS DATs name no regions, so there is nothing to filter and they are saved as they are.
+  const regionFilter = loadedDat?.regionFilter ?? true;
+
   const regionLabel = useMemo(() => {
+    if (!regionFilter) {
+      return 'Complete DAT';
+    }
     if (!selectedRegions.length) {
       return 'All regions';
     }
     return selectedRegions.join(', ');
-  }, [selectedRegions]);
+  }, [regionFilter, selectedRegions]);
 
   const hasBatchExtras = cuesVisibleCount > 0 || sbiVisibleCount > 0;
   const canPreview = !!loadedDat;
@@ -1048,7 +1057,23 @@ function App() {
             <img className="app-header__logo" src={appIconUrl} alt="" width={96} height={96} />
             <div>
               <h1>Redump DAT Filter</h1>
-              <p>Filter Redump DAT collections by region and export a trimmed datafile.</p>
+              <p>
+                Filter{' '}
+                <a
+                  className="link-button"
+                  href={REDUMP_URL}
+                  title={REDUMP_URL}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openUrl(REDUMP_URL).catch((err) =>
+                      setError(`Failed to open ${REDUMP_URL}: ${extractMessage(err)}`)
+                    );
+                  }}
+                >
+                  Redump
+                </a>{' '}
+                DAT collections by region and export a trimmed datafile.
+              </p>
               {appVersion && (
                 <p className="app-version">
                   App version v{appVersion}
@@ -1104,7 +1129,7 @@ function App() {
                 onClick={handleSaveFiltered}
                 disabled={!canSave || extraDownloading}
               >
-                {saving ? 'Saving…' : 'Save Filtered DAT'}
+                {saving ? 'Saving…' : regionFilter ? 'Save Filtered DAT' : 'Save Complete DAT'}
               </button>
               {hasExtraDownloads && (
                 <>
@@ -1414,7 +1439,7 @@ function App() {
                   className={`button secondary${hasBatchExtras ? ' split-button__main' : ''}`}
                   onClick={handleSaveAllFiltered}
                   disabled={cachedVisibleCount === 0 || datBusy || extraDownloading || systemsLoading}
-                  title="Filter every downloaded visible system by your default regions and save the DATs to a folder"
+                  title="Filter every downloaded visible system by your default regions and save the DATs to a folder. BIOS DATs are saved complete."
                 >
                   {batchBusy === 'save'
                     ? 'Saving…'
@@ -1480,7 +1505,8 @@ function App() {
                 ? 'Update available for this system’s cached DAT.'
                 : selectedDat?.downloaded
                   ? 'Cached DAT available — Load will HEAD-check then reuse cache if unchanged.'
-                  : 'Selection alone does not download. Click Download & load to fetch and filter.'}
+                  : `Selection alone does not download. Click Download & load to fetch${selectedVariant === 'bios' ? ' it' : ' and filter'}.`}
+              {selectedVariant === 'bios' && ' BIOS DATs are not filtered by region; the complete DAT is saved.'}
             </p>
           )}
         </section>
@@ -1497,42 +1523,45 @@ function App() {
                 </div>
               </header>
               <p className="panel-description">
-                Choose one or more regions below. The preview automatically recalculates totals and the generated file
-                name using the current filters.
+                {regionFilter
+                  ? 'Choose one or more regions below. The preview automatically recalculates totals and the generated file name using the current filters.'
+                  : 'BIOS DATs do not list regions, so this one is not filtered. Saving it keeps every entry, exactly as Redump provides it.'}
               </p>
             </section>
 
-            <section className="panel">
-              <header className="panel-header">
-                <h3>Region Filters</h3>
-                <div className="panel-actions">
-                  <button type="button" className="button secondary" onClick={handleSelectAll} disabled={datBusy}>
-                    Select All
-                  </button>
-                  <button type="button" className="button secondary" onClick={handleClearSelection} disabled={datBusy}>
-                    Clear
-                  </button>
-                </div>
-              </header>
+            {regionFilter && (
+              <section className="panel">
+                <header className="panel-header">
+                  <h3>Region Filters</h3>
+                  <div className="panel-actions">
+                    <button type="button" className="button secondary" onClick={handleSelectAll} disabled={datBusy}>
+                      Select All
+                    </button>
+                    <button type="button" className="button secondary" onClick={handleClearSelection} disabled={datBusy}>
+                      Clear
+                    </button>
+                  </div>
+                </header>
 
-              <div className="regions-grid">
-                {loadedDat.regions.map((region) => {
-                  const checked = selectedRegions.includes(region);
-                  return (
-                    <label key={region} className={`region-item ${checked ? 'selected' : ''}${datBusy ? ' is-disabled' : ''}`}>
-                      <input
-                        type="checkbox"
-                        value={region}
-                        checked={checked}
-                        disabled={datBusy}
-                        onChange={() => handleToggleRegion(region)}
-                      />
-                      <span>{region}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </section>
+                <div className="regions-grid">
+                  {loadedDat.regions.map((region) => {
+                    const checked = selectedRegions.includes(region);
+                    return (
+                      <label key={region} className={`region-item ${checked ? 'selected' : ''}${datBusy ? ' is-disabled' : ''}`}>
+                        <input
+                          type="checkbox"
+                          value={region}
+                          checked={checked}
+                          disabled={datBusy}
+                          onChange={() => handleToggleRegion(region)}
+                        />
+                        <span>{region}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             <section className="panel">
               <header className="panel-header">
@@ -1545,7 +1574,7 @@ function App() {
                   <div className="preview-content">
                     <div className="preview-grid">
                       <div>
-                        <p className="preview-heading">Filtered Description</p>
+                        <p className="preview-heading">{regionFilter ? 'Filtered Description' : 'Description'}</p>
                         <p className="preview-text">{previewHeader.description ?? previewHeader.name}</p>
                       </div>
                       <div>

@@ -7,6 +7,7 @@ const outPath = process.argv[3] || path.join(process.cwd(), 'src', 'shared', 're
 const html = fs.readFileSync(htmlPath, 'utf8');
 const systems = [];
 const seen = new Set();
+const biosSlugs = new Set();
 
 // First cell is the name; download links may sit in any later cell.
 const rowRe = /<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>([\s\S]*?)<\/tr>/gi;
@@ -60,6 +61,8 @@ while ((rowMatch = rowRe.exec(html))) {
       hasExtras = true;
     } else if (pathPart.startsWith('/decrypted/')) {
       hasDecrypted = true;
+    } else if (pathPart.startsWith('/bios/')) {
+      biosSlugs.add(pathPart.slice('/bios/'.length));
     }
   }
 
@@ -75,6 +78,11 @@ while ((rowMatch = rowRe.exec(html))) {
     hasExtras,
     hasDecrypted
   });
+}
+
+// BIOS DATs have a table of their own; match them to their system by slug.
+for (const system of systems) {
+  system.hasBios = biosSlugs.has(system.slug);
 }
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });

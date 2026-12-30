@@ -163,6 +163,14 @@ pub struct FilteredDatResult {
     pub summary: FilterSummary,
 }
 
+impl ParsedDat {
+    /// Redump's BIOS DATs name their entries like `ps-10j`, with no region to filter by.
+    pub fn is_bios(&self) -> bool {
+        let name = self.header.name.trim().to_ascii_lowercase();
+        name.ends_with("- bios images") || name.ends_with("- bios datfile")
+    }
+}
+
 pub fn parse_dat(xml: &str) -> Result<ParsedDat, String> {
     if !datafile_present(xml) {
         return Err("Invalid DAT: missing <datafile> root node.".to_string());
@@ -305,7 +313,43 @@ pub fn filter_dat_by_regions(
     })
 }
 
-fn datafile_present(xml: &str) -> bool {
+/// The result for a DAT that is saved complete: its source text, unchanged.
+pub fn complete_dat(
+    parsed: &ParsedDat,
+    source_xml: &str,
+    base_filename: &str,
+) -> Result<FilteredDatResult, String> {
+    if parsed.games.is_empty() {
+        return Err("This DAT has no entries.".to_string());
+    }
+
+    // A cached DAT opened from disk is just "data.dat"; its description names it properly.
+    let filename = match parsed.header.description.as_deref() {
+        Some(description) if base_filename.eq_ignore_ascii_case("data.dat") => {
+            format!("{description}.dat")
+        }
+        _ => base_filename.to_string(),
+    };
+
+    Ok(FilteredDatResult {
+        xml: source_xml.to_string(),
+        filename: sanitize_filename(&filename),
+        header: parsed.header.clone(),
+        games: parsed.games.clone(),
+        summary: FilterSummary {
+            initial_games: parsed.games.len(),
+            filtered_games: parsed.games.len(),
+            removed_games: 0,
+            selected_regions: Vec::new(),
+            region_label: String::new(),
+            descriptor: parsed.descriptor.clone(),
+            normalized_descriptor: parsed.normalized_descriptor.clone(),
+            version_label: parsed.version_label.clone(),
+        },
+    })
+}
+
+pub(crate) fn datafile_present(xml: &str) -> bool {
     static RE: OnceLock<Regex> = OnceLock::new();
     let re = RE.get_or_init(|| Regex::new(r"<datafile[\s/>]").unwrap());
     re.is_match(xml)
@@ -343,11 +387,17 @@ fn extract_header_fields(xml: &str) -> Result<HashMap<String, String>, String> {
     Ok(fields)
 }
 
+/// Entries are `<game>` elements, or `<machine>` in Redump's BIOS DATs.
 fn extract_raw_game_blocks(xml: &str) -> Vec<&str> {
+    let (open, close) = if find_open_tag(xml, 0, "<game").is_some() {
+        ("<game", "</game>")
+    } else {
+        ("<machine", "</machine>")
+    };
     let mut blocks = Vec::new();
     let mut from = 0usize;
 
-    while let Some(start) = find_open_tag(xml, from, "<game") {
+    while let Some(start) = find_open_tag(xml, from, open) {
         let Some(open_end) = xml[start..].find('>') else {
             break;
         };
@@ -358,10 +408,10 @@ fn extract_raw_game_blocks(xml: &str) -> Vec<&str> {
             continue;
         }
 
-        let Some(close_rel) = xml[gt + 1..].find("</game>") else {
+        let Some(close_rel) = xml[gt + 1..].find(close) else {
             break;
         };
-        let end = gt + 1 + close_rel + "</game>".len();
+        let end = gt + 1 + close_rel + close.len();
         blocks.push(&xml[start..end]);
         from = end;
     }
@@ -1440,6 +1490,42 @@ mod tests {
             "Sega - Saturn - Extras (Japan) - Datfile (1) (2026-12-27 15-43-26).dat"
         );
         assert!(result.xml.contains(".cdg"));
+    }
+
+    const BIOS_DAT: &str = r#"<?xml version="1.0" encoding="utf-8"?>
+<datafile>
+	<header>
+		<name>Sony - PlayStation - BIOS Images</name>
+		<description>Sony - PlayStation - BIOS Images (2) (2026-06-16)</description>
+		<version>2026-06-16</version>
+	</header>
+	<machine name="ps-10j">
+		<description>SCPH-1000/DTL-H1000 (Version 1.0 J)</description>
+		<rom name="ps-10j.bin" size="524288" crc="3b601fc8" />
+	</machine>
+	<machine name="ps-20a">
+		<description>SCPH-1001 (Version 2.0 05/07/95 A)</description>
+		<rom name="ps-20a.bin" size="524288" crc="55847d8c" />
+	</machine>
+</datafile>
+"#;
+
+    #[test]
+    fn bios_dat_is_read_and_saved_unchanged() {
+        let parsed = parse_dat(BIOS_DAT).expect("parse BIOS DAT");
+        assert!(parsed.is_bios());
+        assert_eq!(parsed.games.len(), 2);
+        assert_eq!(parsed.games[0].name, "ps-10j");
+
+        let served = "Sony - PlayStation - BIOS Images (2) (2026-06-16).dat";
+        let result = complete_dat(&parsed, BIOS_DAT, served).expect("complete DAT");
+        assert_eq!(result.xml, BIOS_DAT);
+        assert_eq!(result.filename, served);
+        assert_eq!(result.summary.filtered_games, 2);
+        assert_eq!(result.summary.removed_games, 0);
+
+        let from_cache = complete_dat(&parsed, BIOS_DAT, "data.dat").expect("complete DAT");
+        assert_eq!(from_cache.filename, served);
     }
 
     fn sample_variant_dat(serial_version: bool) -> String {

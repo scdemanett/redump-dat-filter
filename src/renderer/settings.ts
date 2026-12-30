@@ -11,12 +11,12 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   visibleSystemSlugs: []
 };
 
-/** Tell a Redump extras or decrypted DAT from a main one, by its header or cache folder. */
+/** Tell a Redump Extras, Decrypted or BIOS DAT from a main one, by its header or cache folder. */
 export function detectDatVariant(data: LoadedDatPayload): DatVariant {
-  const cached = /[\\/]dats[\\/][^\\/]+[\\/](extras|decrypted)[\\/]data\.dat$/i.exec(data.filePath);
-  const named = / - (extras|decrypted)$/i.exec(data.header.name.trim());
+  const cached = /[\\/]dats[\\/][^\\/]+[\\/](extras|decrypted|bios)[\\/]data\.dat$/i.exec(data.filePath);
+  const named = / - (extras|decrypted|bios)(?: images| datfile)?$/i.exec(data.header.name.trim());
   const variant = (cached ?? named)?.[1].toLowerCase();
-  return variant === 'extras' || variant === 'decrypted' ? variant : 'standard';
+  return variant === 'extras' || variant === 'decrypted' || variant === 'bios' ? variant : 'standard';
 }
 
 export function filterVisibleSystems<T extends { slug: string }>(

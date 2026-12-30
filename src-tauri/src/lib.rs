@@ -1,6 +1,8 @@
 mod app_updater;
 mod commands;
 mod dat_parser;
+#[cfg(test)]
+mod redump_check;
 mod redump_download;
 mod settings;
 mod types;

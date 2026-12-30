@@ -7,10 +7,12 @@ All notable changes to this project are documented here.
 ### Added
 
 - Extras DATs for the systems that have them (Xbox, Xbox 360, Saturn, Mega CD and Audio CD), and the Decrypted DAT for PlayStation 3. Pick one next to the system, then filter and save it like the main DAT.
+- BIOS DATs for PlayStation, PlayStation 2, GameCube and Xbox, on the same switch. They don't list regions, so they aren't filtered: the complete DAT is always saved.
+- A link to redump.info, where the DATs come from, in the app header.
 
 ### Changed
 
-- **Update All** and **Save All Filtered** cover every DAT you have downloaded for a system, including Extras and Decrypted.
+- **Update All** and **Save All Filtered** cover every DAT you have downloaded for a system, including Extras, Decrypted and BIOS.
 
 ### Removed
 

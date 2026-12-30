@@ -5,7 +5,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Acorn Archimedes & Risc PC",
@@ -13,7 +14,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "American Laser Games 3DO-based Arcade",
@@ -21,7 +23,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Apple Macintosh",
@@ -29,7 +32,8 @@
     "hasCues": true,
     "hasSbi": true,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Apple Newton",
@@ -37,7 +41,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Apple Pippin",
@@ -45,7 +50,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Atari Jaguar CD Interactive Multimedia System",
@@ -53,7 +59,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Atari ST series",
@@ -61,7 +68,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Audio CD",
@@ -69,7 +77,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": true,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Bandai Playdia Quick Interactive System",
@@ -77,7 +86,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "BD-Video",
@@ -85,7 +95,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Capcom Play System III",
@@ -93,7 +104,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Commodore Amiga CD",
@@ -101,7 +113,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Commodore Amiga CD32",
@@ -109,7 +122,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Commodore Amiga CDTV",
@@ -117,7 +131,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Cybiko",
@@ -125,7 +140,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Datel PlayStation Cheat Device Updates",
@@ -133,7 +149,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "DVD-Video",
@@ -141,7 +158,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Enhanced CD",
@@ -149,7 +167,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Fujitsu FM Towns series",
@@ -157,7 +176,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Funworld Photo Play",
@@ -165,7 +185,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Hasbro iON Educational Gaming System",
@@ -173,7 +194,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Hasbro VideoNow",
@@ -181,7 +203,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Hasbro VideoNow Color",
@@ -189,7 +212,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Hasbro VideoNow Jr.",
@@ -197,7 +221,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Hasbro VideoNow XP",
@@ -205,7 +230,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "HD DVD-Video",
@@ -213,7 +239,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "IBM PC compatible",
@@ -221,7 +248,8 @@
     "hasCues": true,
     "hasSbi": true,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Incredible Technologies Eagle",
@@ -229,7 +257,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami e-Amusement",
@@ -237,7 +266,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami FireBeat",
@@ -245,7 +275,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami M2",
@@ -253,7 +284,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami Python 2",
@@ -261,7 +293,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami System 573",
@@ -269,7 +302,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Konami System GV",
@@ -277,7 +311,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Mattel Fisher-Price iXL",
@@ -285,7 +320,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Mattel HyperScan",
@@ -293,7 +329,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Memorex Visual Information System",
@@ -301,7 +338,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Merit Industries Megatouch ION",
@@ -309,7 +347,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Microsoft Pocket PC",
@@ -317,7 +356,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Microsoft Xbox",
@@ -325,7 +365,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": true,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": true
   },
   {
     "name": "Microsoft Xbox 360",
@@ -333,7 +374,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": true,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Microsoft Xbox One",
@@ -341,7 +383,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Microsoft Xbox Series X",
@@ -349,7 +392,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "MP3 Audio Disc",
@@ -357,7 +401,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Namco System 12",
@@ -365,7 +410,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Namco System 22",
@@ -373,7 +419,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Namco System 246",
@@ -381,7 +428,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Namco System 256",
@@ -389,7 +437,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Namco · Sega · Nintendo Triforce",
@@ -397,7 +446,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Navisoft Naviken",
@@ -405,7 +455,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "NEC PC Engine CD & TurboGrafx CD",
@@ -413,7 +464,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "NEC PC-88 series",
@@ -421,7 +473,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "NEC PC-98 series",
@@ -429,7 +482,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "NEC PC-FX & PC-FXGA",
@@ -437,7 +491,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "New Jatre CD-i based Arcade",
@@ -445,7 +500,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Nintendo GameCube",
@@ -453,7 +509,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": true
   },
   {
     "name": "Nintendo Wii",
@@ -461,7 +518,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Nintendo Wii U",
@@ -469,7 +527,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Palm OS",
@@ -477,7 +536,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Panasonic M2",
@@ -485,7 +545,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "PC-based Arcade",
@@ -493,7 +554,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Philips CD-i",
@@ -501,7 +563,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Photo CD",
@@ -509,7 +572,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Playmaji Polymega",
@@ -517,7 +581,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Psion",
@@ -525,7 +590,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Purikura",
@@ -533,7 +599,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega ALLS",
@@ -541,7 +608,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Chihiro",
@@ -549,7 +617,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Chihiro Satellite Terminal PC",
@@ -557,7 +626,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Dreamcast",
@@ -565,7 +635,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Lindbergh",
@@ -573,7 +644,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Lindbergh Satellite Terminal PC",
@@ -581,7 +653,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Mega CD & Sega CD",
@@ -589,7 +662,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": true,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Naomi",
@@ -597,7 +671,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Naomi 2",
@@ -605,7 +680,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Naomi Satellite Terminal PC",
@@ -613,7 +689,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Nu",
@@ -621,7 +698,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Nu 1.1",
@@ -629,7 +707,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Nu 2",
@@ -637,7 +716,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Nu SX",
@@ -645,7 +725,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Prologue 21 Multimedia Karaoke System",
@@ -653,7 +734,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega RingEdge",
@@ -661,7 +743,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega RingEdge 2",
@@ -669,7 +752,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega RingWide",
@@ -677,7 +761,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sega Saturn",
@@ -685,7 +770,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": true,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Seibu CATS E-Touch",
@@ -693,7 +779,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "SGI Indigo series",
@@ -701,7 +788,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sharp X68000",
@@ -709,7 +797,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sharp Zaurus",
@@ -717,7 +806,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "SNK Neo Geo CD",
@@ -725,7 +815,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sony Electronic Book",
@@ -733,7 +824,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sony PlayStation",
@@ -741,7 +833,8 @@
     "hasCues": true,
     "hasSbi": true,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": true
   },
   {
     "name": "Sony PlayStation 2",
@@ -749,7 +842,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": true
   },
   {
     "name": "Sony PlayStation 3",
@@ -757,7 +851,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": true
+    "hasDecrypted": true,
+    "hasBios": false
   },
   {
     "name": "Sony PlayStation 4",
@@ -765,7 +860,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sony PlayStation 5",
@@ -773,7 +869,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sony PlayStation Portable",
@@ -781,7 +878,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Sun Microsystems Ultra",
@@ -789,7 +887,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Symbian",
@@ -797,7 +896,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "TAB-Austria Quizard",
@@ -805,7 +905,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Texas Instruments TI series",
@@ -813,7 +914,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Tomy Kiss-Site",
@@ -821,7 +923,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "Video CD",
@@ -829,7 +932,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "VM Labs Nuon",
@@ -837,7 +941,8 @@
     "hasCues": false,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "VTech V.Flash & V.Smile Pro",
@@ -845,7 +950,8 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   },
   {
     "name": "ZAPiT Games Game Wave Family Entertainment System",
@@ -853,6 +959,7 @@
     "hasCues": true,
     "hasSbi": false,
     "hasExtras": false,
-    "hasDecrypted": false
+    "hasDecrypted": false,
+    "hasBios": false
   }
 ]

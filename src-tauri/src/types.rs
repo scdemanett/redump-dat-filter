@@ -11,6 +11,8 @@ pub struct LoadedDatPayload {
     pub original_filename: String,
     pub header: DatHeader,
     pub regions: Vec<String>,
+    /// False for BIOS DATs: they name no regions, so they are always saved complete.
+    pub region_filter: bool,
     pub total_games: usize,
     pub descriptor: String,
     pub normalized_descriptor: String,
@@ -75,10 +77,11 @@ pub enum DatVariant {
     Standard,
     Extras,
     Decrypted,
+    Bios,
 }
 
 impl DatVariant {
-    pub const ALL: [Self; 3] = [Self::Standard, Self::Extras, Self::Decrypted];
+    pub const ALL: [Self; 4] = [Self::Standard, Self::Extras, Self::Decrypted, Self::Bios];
 
     /// System name for messages, e.g. "Sega Saturn (Extras)".
     pub fn describe(self, system_name: &str) -> String {
@@ -86,6 +89,7 @@ impl DatVariant {
             Self::Standard => system_name.to_string(),
             Self::Extras => format!("{system_name} (Extras)"),
             Self::Decrypted => format!("{system_name} (Decrypted)"),
+            Self::Bios => format!("{system_name} (BIOS)"),
         }
     }
 }

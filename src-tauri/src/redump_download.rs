@@ -5,6 +5,7 @@
 //
 // Port of electron/redumpDownload.ts — Redump system list + DAT cache/download.
 
+use crate::dat_parser::datafile_present;
 use crate::types::{
     DatLoadPhase, DatLoadProgress, DatVariant, RedumpSystem, RedumpSystemListSource, SystemDat,
 };
@@ -20,19 +21,19 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 use zip::ZipArchive;
 
-const REDUMP_BASE: &str = "https://redump.info";
-const DOWNLOADS_URL: &str = "https://redump.info/downloads";
+pub(crate) const REDUMP_BASE: &str = "https://redump.info";
+pub(crate) const DOWNLOADS_URL: &str = "https://redump.info/downloads";
 /// Raise when the scraped rows gain fields, so older cached lists are scraped again.
-const SYSTEM_LIST_SCHEMA: u32 = 1;
+const SYSTEM_LIST_SCHEMA: u32 = 2;
 const SYSTEM_LIST_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 const UPDATE_PROBE_TTL_MS: u64 = 6 * 60 * 60 * 1000;
 const HEAD_CONCURRENCY: usize = 4;
 const FETCH_TIMEOUT_MS: u64 = 60_000;
-const SCRAPE_TIMEOUT_MS: u64 = 30_000;
+pub(crate) const SCRAPE_TIMEOUT_MS: u64 = 30_000;
 const HEAD_TIMEOUT_MS: u64 = 20_000;
-const DOWNLOAD_TIMEOUT_MS: u64 = 120_000;
+pub(crate) const DOWNLOAD_TIMEOUT_MS: u64 = 120_000;
 
-const BUNDLED_SYSTEMS_JSON: &str = include_str!("../../src/shared/redumpSystems.json");
+pub(crate) const BUNDLED_SYSTEMS_JSON: &str = include_str!("../../src/shared/redumpSystems.json");
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,14 +74,17 @@ pub struct SystemNameSlug {
     pub has_extras: bool,
     #[serde(default)]
     pub has_decrypted: bool,
+    #[serde(default)]
+    pub has_bios: bool,
 }
 
 impl SystemNameSlug {
-    fn offers(&self, variant: DatVariant) -> bool {
+    pub(crate) fn offers(&self, variant: DatVariant) -> bool {
         match variant {
             DatVariant::Standard => true,
             DatVariant::Extras => self.has_extras,
             DatVariant::Decrypted => self.has_decrypted,
+            DatVariant::Bios => self.has_bios,
         }
     }
 }
@@ -170,6 +174,7 @@ pub fn cache_dat_dir(cache_root: &Path, slug: &str, variant: DatVariant) -> Path
         DatVariant::Standard => base,
         DatVariant::Extras => base.join("extras"),
         DatVariant::Decrypted => base.join("decrypted"),
+        DatVariant::Bios => base.join("bios"),
     }
 }
 
@@ -187,6 +192,7 @@ pub fn datfile_url(slug: &str, variant: DatVariant) -> String {
         DatVariant::Standard => format!("{REDUMP_BASE}/datfile/{encoded}"),
         DatVariant::Extras => format!("{REDUMP_BASE}/extras/{encoded}"),
         DatVariant::Decrypted => format!("{REDUMP_BASE}/decrypted/{encoded}"),
+        DatVariant::Bios => format!("{REDUMP_BASE}/bios/{encoded}"),
     }
 }
 
@@ -333,7 +339,7 @@ fn http_client(app: &AppHandle) -> Result<reqwest::Client, String> {
         .map_err(|e| format!("Failed to build HTTP client: {e}"))
 }
 
-async fn fetch_with_timeout(
+pub(crate) async fn fetch_with_timeout(
     client: &reqwest::Client,
     method: reqwest::Method,
     url: &str,
@@ -351,7 +357,8 @@ async fn fetch_with_timeout(
 /// Parse Redump downloads HTML into system rows with extra-download flags.
 ///
 /// The system name is the row's first cell; download links may sit in any later
-/// cell, so columns added in between (such as Version) don't matter.
+/// cell, so columns added in between (such as Version) don't matter. BIOS DATs
+/// have a table of their own, so they are matched to their system by slug.
 pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
     static ROW_RE: OnceLock<Regex> = OnceLock::new();
     static TAG_RE: OnceLock<Regex> = OnceLock::new();
@@ -366,6 +373,7 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
 
     let mut systems = Vec::new();
     let mut seen = HashSet::new();
+    let mut bios_slugs = HashSet::new();
 
     for caps in row_re.captures_iter(html) {
         let raw_name = caps.get(1).map(|m| m.as_str()).unwrap_or("");
@@ -413,6 +421,8 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
                 has_extras = true;
             } else if path.starts_with("/decrypted/") {
                 has_decrypted = true;
+            } else if let Some(bios_slug) = path.strip_prefix("/bios/") {
+                bios_slugs.insert(bios_slug.to_string());
             }
         }
 
@@ -429,9 +439,13 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
             has_sbi,
             has_extras,
             has_decrypted,
+            has_bios: false,
         });
     }
 
+    for system in &mut systems {
+        system.has_bios = bios_slugs.contains(&system.slug);
+    }
     systems
 }
 
@@ -684,7 +698,7 @@ where
     results
 }
 
-async fn head_dat_info(
+pub(crate) async fn head_dat_info(
     client: &reqwest::Client,
     slug: &str,
     variant: DatVariant,
@@ -851,6 +865,34 @@ pub fn replace_zip_with_dat(name: &str) -> String {
 }
 
 /// `label` names the download in progress messages (e.g. "DAT", or a system name for batch updates).
+/// Whether a downloaded DAT arrived zipped. BIOS DATs come as plain `.dat` files.
+fn is_zip_download(buffer: &[u8], disposition: Option<&str>, content_type: &str) -> bool {
+    buffer.starts_with(b"PK")
+        || disposition.is_some_and(|d| d.to_ascii_lowercase().ends_with(".zip"))
+        || content_type.contains("zip")
+}
+
+/// The DAT text and its filename from a download, unzipped if need be.
+pub(crate) fn read_dat_download(
+    buffer: Vec<u8>,
+    disposition: Option<&str>,
+    content_type: &str,
+    slug: &str,
+) -> Result<(String, String), String> {
+    let (xml, fallback_name) = if is_zip_download(&buffer, disposition, content_type) {
+        extract_dat_from_zip(&buffer)?
+    } else {
+        let xml = String::from_utf8(buffer)
+            .map_err(|e| format!("Downloaded DAT is not valid UTF-8: {e}"))?;
+        (xml, format!("{slug}.dat"))
+    };
+    if !datafile_present(&xml) {
+        return Err(format!("Redump did not return a DAT file for {slug}."));
+    }
+    let filename = disposition.map(replace_zip_with_dat).unwrap_or(fallback_name);
+    Ok((xml, filename))
+}
+
 pub async fn download_and_cache_dat(
     app: &AppHandle,
     slug: &str,
@@ -899,34 +941,16 @@ pub async fn download_and_cache_dat(
 
     let buffer = read_body_with_progress(app, response, content_length, label).await?;
 
-    let looks_like_zip = (buffer.len() >= 4 && buffer[0] == 0x50 && buffer[1] == 0x4b)
-        || disposition
-            .as_deref()
-            .is_some_and(|d| d.to_ascii_lowercase().ends_with(".zip"))
-        || content_type.contains("zip");
-
-    let (xml, dat_filename) = if looks_like_zip {
+    if is_zip_download(&buffer, disposition.as_deref(), &content_type) {
         emit_dat_progress(
             app,
             DatLoadPhase::Extracting,
             None,
             "Extracting DAT from archive…",
         );
-        let (xml, extracted_name) = extract_dat_from_zip(&buffer)?;
-        let dat_filename = disposition
-            .as_deref()
-            .map(replace_zip_with_dat)
-            .unwrap_or(extracted_name);
-        (xml, dat_filename)
-    } else {
-        let xml = String::from_utf8(buffer.to_vec())
-            .map_err(|e| format!("Downloaded DAT is not valid UTF-8: {e}"))?;
-        let dat_filename = disposition
-            .as_deref()
-            .map(replace_zip_with_dat)
-            .unwrap_or_else(|| format!("{slug}.dat"));
-        (xml, dat_filename)
-    };
+    }
+    let (xml, dat_filename) =
+        read_dat_download(buffer, disposition.as_deref(), &content_type, slug)?;
 
     let source_path = dat_file_path(app, slug, variant);
     ensure_dir(&dat_dir(app, slug, variant))?;
@@ -1205,14 +1229,14 @@ pub fn migrate_serial_cache(cache_root: &Path) {
 mod tests {
     use super::{
         cache_dat_dir, datfile_url, extra_url, list_downloaded_dats, migrate_serial_cache,
-        parse_content_disposition_filename, parse_systems_from_html, ExtraKind, SystemListCache,
-        SYSTEM_LIST_SCHEMA,
+        parse_content_disposition_filename, parse_systems_from_html, read_dat_download, ExtraKind,
+        SystemListCache, SYSTEM_LIST_SCHEMA,
     };
     use crate::types::DatVariant;
     use std::path::Path;
 
     #[test]
-    fn parse_systems_from_html_extracts_flags_and_skips_bios() {
+    fn parse_systems_from_html_extracts_flags() {
         let html = r#"
             <table>
               <tr><td>Sony <b>PlayStation</b></td><td>
@@ -1287,6 +1311,13 @@ mod tests {
                     <a href="/bios/PS2">Datfile</a>
                   </td>
                 </tr>
+                <tr>
+                  <td>Sony PlayStation 3</td>
+                  <td class="downloads-version-cell">2026-11-27</td>
+                  <td class="download-links-cell bios-download-links-cell">
+                    <a href="/bios/PS3">Datfile</a>
+                  </td>
+                </tr>
               </tbody>
             </table>
         "#;
@@ -1304,6 +1335,7 @@ mod tests {
         assert!(systems[2].has_extras && !systems[2].has_decrypted);
         assert_eq!(systems[3].slug, "PS3");
         assert!(systems[3].has_decrypted && !systems[3].has_extras);
+        assert!(systems[3].has_bios && !systems[2].has_bios);
     }
 
     #[test]
@@ -1320,6 +1352,7 @@ mod tests {
             datfile_url("PS3", DatVariant::Decrypted),
             "https://redump.info/decrypted/PS3"
         );
+        assert_eq!(datfile_url("PS2", DatVariant::Bios), "https://redump.info/bios/PS2");
         assert_eq!(extra_url("psx", ExtraKind::Cues), "https://redump.info/cues/psx");
         assert_eq!(extra_url("psx", ExtraKind::Sbi), "https://redump.info/sbi/psx");
     }
@@ -1331,6 +1364,7 @@ mod tests {
         assert_eq!(cache_dat_dir(root, "SS", DatVariant::Standard), base);
         assert_eq!(cache_dat_dir(root, "SS", DatVariant::Extras), base.join("extras"));
         assert_eq!(cache_dat_dir(root, "SS", DatVariant::Decrypted), base.join("decrypted"));
+        assert_eq!(cache_dat_dir(root, "SS", DatVariant::Bios), base.join("bios"));
     }
 
     fn write_dat(dir: &Path, slug: &str, xml: &str) {
@@ -1374,6 +1408,17 @@ mod tests {
             ]
         );
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn read_dat_download_takes_plain_dats_and_rejects_web_pages() {
+        let name = "Sony - PlayStation 2 - BIOS Datfile (180) (2026-11-27).dat";
+        let dat = "<datafile><header><name>x</name></header></datafile>";
+        let read = |body: &str| {
+            read_dat_download(body.into(), Some(name), "application/octet-stream", "PS2")
+        };
+        assert_eq!(read(dat).unwrap(), (dat.to_string(), name.to_string()));
+        assert!(read("<html>Log in</html>").is_err());
     }
 
     #[test]

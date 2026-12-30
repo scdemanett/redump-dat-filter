@@ -43,6 +43,8 @@ export interface LoadedDatPayload {
   originalFilename: string;
   header: DatHeader;
   regions: string[];
+  /** False for BIOS DATs: they name no regions, so they are always saved complete. */
+  regionFilter: boolean;
   totalGames: number;
   descriptor: string;
   normalizedDescriptor: string;
@@ -79,7 +81,7 @@ export interface FilterPreviewResponse {
 }
 
 /** Which of a system's DATs: the main one, or an additional DAT some systems offer. */
-export type DatVariant = 'standard' | 'extras' | 'decrypted';
+export type DatVariant = 'standard' | 'extras' | 'decrypted' | 'bios';
 
 export interface AppSettings {
   defaultRegions: string[];
