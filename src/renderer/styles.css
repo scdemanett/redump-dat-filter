@@ -1093,7 +1093,7 @@ main.app-shell.drag-active .app-container {
 
 .settings-top-row {
   display: grid;
-  grid-template-columns: auto auto minmax(16rem, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -1103,20 +1103,6 @@ main.app-shell.drag-active .app-container {
   padding-top: 0;
   border-left: 1px solid var(--muted-border);
   padding-left: 1.25rem;
-}
-
-@media (max-width: 1399px) {
-  .settings-top-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .settings-top-row .settings-section:last-child {
-    grid-column: 1 / -1;
-    border-left: none;
-    padding-left: 0;
-    border-top: 1px solid var(--muted-border);
-    padding-top: 1.25rem;
-  }
 }
 
 .settings-columns {
