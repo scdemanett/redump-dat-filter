@@ -380,8 +380,8 @@ pub fn parse_systems_from_html(html: &str) -> Vec<SystemNameSlug> {
         let downloads_html = caps.get(2).map(|m| m.as_str()).unwrap_or("");
         let name = tag_re
             .replace_all(raw_name, "")
-            .replace("&amp;", "&")
-            .replace("&nbsp;", " ");
+            .replace("&nbsp;", " ")
+            .replace("&amp;", "&");
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
         if name.is_empty() {
             continue;

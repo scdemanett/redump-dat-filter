@@ -15,10 +15,11 @@ const hrefRe = /href="([^"]*)"/gi;
 
 let rowMatch;
 while ((rowMatch = rowRe.exec(html))) {
-  const name = rowMatch[1]
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
+  // Keep only the text outside tags, and decode &amp; last so nothing is decoded twice.
+  const name = Array.from(rowMatch[1].matchAll(/(?:^|>)([^<>]*)/g), (match) => match[1])
+    .join('')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
   if (!name) {
